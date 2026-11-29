@@ -61,8 +61,21 @@
   --text-xs--line-height: 1.4;
 }
 
-/* Almost no local rules: every part of the page is an Interlace component. The one exception below
-   is a rendering fix that no component can carry. */
+/* Almost no local rules: every part of the page is an Interlace component. The exceptions below are
+   fixes that no component can carry. */
+
+/* A player's name is who won, and a player may type 24 letters with no space. Interlace cuts such a
+   name to its first dozen on a phone, so two names with one start look the same. Let a name wrap
+   instead, in the podium, its list of everyone else and the standings. Drop this when Interlace's
+   Podium and Standings wrap their names. */
+[data-slot='podium-name'],
+[data-slot='podium-rest'] li > .truncate,
+[data-slot='standings-name'] > .truncate {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
 
 /* With reduced motion a flip card turns by fading, not by rotating, so its faces never leave the
    plane. Interlace still lays them out as a 3D scene (preserve-3d), and Chromium draws the rounded

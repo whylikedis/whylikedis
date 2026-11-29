@@ -806,3 +806,93 @@ test.describe('motion allowed', () => {
     expect(counts[1]).toBeGreaterThan(0);
   });
 });
+
+// --- a long name on a small phone -------------------------------------------------------------
+
+test.describe('a name of thirty letters with no spaces, on a phone', () => {
+  const LONG = 'Abcdefghijklmnopqrstuvwxyz0123';
+
+  /** Nothing sideways, no control under 24px (WCAG 2.5.8), and no name cut short by an ellipsis. */
+  const fits = (page: Page) =>
+    page.evaluate(() => {
+      const de = document.documentElement;
+      const small: string[] = [];
+      const cut: string[] = [];
+      for (const el of Array.from(
+        document.body.querySelectorAll<HTMLElement>('*'),
+      )) {
+        if (el.className.toString().includes('sr-only')) continue;
+        const r = el.getBoundingClientRect();
+        if (r.width === 0 || r.height === 0) continue;
+        if (
+          el.matches('button,input,select,textarea,summary,[role="button"]') &&
+          (r.width < 24 || r.height < 24)
+        )
+          small.push(`${el.tagName} ${el.textContent?.slice(0, 20)}`);
+        if (
+          el.scrollWidth > el.clientWidth + 1 &&
+          getComputedStyle(el).textOverflow === 'ellipsis'
+        )
+          cut.push(
+            `${el.closest('[data-slot]')?.getAttribute('data-slot')} ${el.className} ${el.textContent}`,
+          );
+      }
+      return { sideways: de.scrollWidth - de.clientWidth, small, cut };
+    });
+
+  for (const width of [320, 360]) {
+    test(`at ${width}px every screen fits and the whole name is readable`, async ({
+      page: host,
+      openPage,
+    }) => {
+      await host.setViewportSize({ width, height: 640 });
+      const code = await openHost(host);
+      const phones: Page[] = [];
+      for (const name of [LONG, 'Dana', 'Eli', 'Noa']) {
+        const phone = await openPage();
+        await phone.setViewportSize({ width, height: 640 });
+        await join(phone, code, name);
+        phones.push(phone);
+      }
+      const screens = [host, ...phones];
+      const expectFits = async (screen: string) => {
+        for (const page of screens)
+          expect(await fits(page), screen).toEqual({
+            sideways: 0,
+            small: [],
+            cut: [],
+          });
+      };
+
+      await expectFits('lobby');
+      await startAndOpen(host);
+      await expectFits('question');
+      for (const [i, phone] of phones.entries())
+        await choice(phone, i % 3).click();
+      await nextRoom(host, 'reveal');
+      await expectFits('reveal and standings');
+      while (
+        !(await host.getByRole('button', { name: 'Show the podium' }).count())
+      ) {
+        await host.getByRole('button', { name: 'Next round' }).click();
+        await nextRoom(host, 'question');
+        for (const [i, phone] of phones.entries())
+          await choice(phone, i % 3).click();
+        await nextRoom(host, 'reveal');
+      }
+      await host.getByRole('button', { name: 'Show the podium' }).click();
+      await nextRoom(host, 'podium');
+      await expect(phones[0]!.getByRole('heading', { level: 1 })).toContainText(
+        'You finished',
+      );
+      await expectFits('podium');
+      // The name is on the podium in full, not its first dozen letters. (A room keeps 24 letters
+      // of a name: what the room kept is what must show.)
+      await expect(
+        host
+          .locator('[data-slot="podium-name"]')
+          .filter({ hasText: LONG.slice(0, 24) }),
+      ).toBeVisible();
+    });
+  }
+});
