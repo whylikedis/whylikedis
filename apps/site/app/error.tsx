@@ -1,6 +1,6 @@
 'use client';
 
-import { ErrorFallback } from '@/components/ui/patterns/error-fallback';
+import { ErrorFallback } from './lazy-error-fallback';
 
 // A page that throws while it renders shows this inside the site's own header and footer, not a blank
 // screen. The fallback reports the error once (to this device's log; nothing is sent anywhere) and

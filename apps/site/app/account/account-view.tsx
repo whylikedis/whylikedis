@@ -10,7 +10,7 @@ import {
   SignInMethods,
   type SignInMethod,
 } from '@/components/ui/patterns/sign-in-methods';
-import { reportError } from '@/lib/error-report';
+import { reportError } from '@/lib/error-report-core';
 import { accountInitials } from '@/components/ui/patterns/account-menu-model';
 import type { Profile } from '@/lib/profile';
 import { supabase } from '@/lib/supabase/client';

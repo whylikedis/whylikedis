@@ -1,6 +1,6 @@
 'use client';
 
-import { recentErrors } from '@/lib/error-report';
+import { recentErrors } from '@/lib/error-report-core';
 
 // A page that throws while it renders, for the browser check of app/error.tsx
 // (e2e/error-page.spec.ts). It exists ONLY in the e2e build: the `.e2e.tsx` extension is a page

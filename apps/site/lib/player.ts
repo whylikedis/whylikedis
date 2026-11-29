@@ -15,7 +15,7 @@ import {
   type PlayerDoc,
   type Score,
 } from '@whylikedis/games';
-import { reportError } from '@/lib/error-report';
+import { reportError } from '@/lib/error-report-core';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 const memory = new Map<string, string>();

@@ -4,7 +4,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, type ReactNode } from 'react';
 import { IntentProvider, type IntentEvent } from '@/hooks/use-intent';
 import { capture } from '@/lib/analytics';
-import { installGlobalHandlers } from '@/lib/error-report';
+import { installGlobalHandlers } from '@/lib/error-report-core';
 
 // Turns Interlace intents into the site's anonymous analytics events. Every page is wrapped once,
 // in the layout, so a page or component only declares intent (`data-intent`, an intent hook) and

@@ -1,6 +1,6 @@
 'use client';
 
-import { ErrorFallback } from '@/components/ui/patterns/error-fallback';
+import { ErrorFallback } from './lazy-error-fallback';
 import { THEME_SCRIPT } from '@/lib/theme-script';
 import './typefaces';
 import './globals.css';
