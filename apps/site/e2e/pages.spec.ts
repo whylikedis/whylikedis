@@ -1,7 +1,7 @@
 // Every page, in every reading condition: it loads, it has one heading to start from, axe finds
 // nothing, it never scrolls sideways, Hebrew and Arabic are marked as such, nothing paints over the
 // header, and with motion on every block that arrives as you scroll does arrive.
-import AxeBuilder from '@axe-core/playwright';
+import { ENHANCED_RULES, runAxe } from './axe';
 import {
   applyStorage,
   CONDITIONS,
@@ -12,15 +12,6 @@ import {
 } from './conditions';
 import { expect, settle, test } from './fixtures';
 import { appRoutes, PAGES, type Page } from './pages';
-
-const AA = [
-  'wcag2a',
-  'wcag2aa',
-  'wcag21a',
-  'wcag21aa',
-  'wcag22aa',
-  'best-practice',
-];
 
 test('every page under app/ is checked', () => {
   const checked = new Set(PAGES.map((p) => p.route));
@@ -76,11 +67,18 @@ for (const c of CONDITIONS) {
         notFoundNoise(p);
         await applyStorage(page, c);
         await open(page, p);
-        const axe = new AxeBuilder({ page }).withTags(AA);
-        // The opt-in high-contrast setting promises AAA contrast.
+        // The opt-in high-contrast setting promises AAA contrast on top of the usual rules.
+        const { violations, ruleIds } = await runAxe(page, {
+          enhanced: c.name === 'contrast-more',
+        });
+        // Every condition runs the tag-selected rules; a rule list that replaced them would show here.
+        expect(ruleIds, 'axe ran the AA rules').toEqual(
+          expect.arrayContaining(['document-title', 'html-has-lang']),
+        );
         if (c.name === 'contrast-more')
-          axe.withRules(['color-contrast-enhanced']);
-        const { violations } = await axe.analyze();
+          expect(ruleIds, 'axe ran the AAA contrast rule').toEqual(
+            expect.arrayContaining(ENHANCED_RULES),
+          );
         expect(
           violations.map(
             (v) =>
