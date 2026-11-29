@@ -412,9 +412,12 @@ test.describe('a room of thirty', () => {
         }),
       );
     await expect(host.locator(STATUS)).toHaveText('30 players are in.');
-    await expect(
-      host.locator('[data-slot="room-lobby-announce"]'),
-    ).toContainText('players joined');
+    // Each batch of joins is announced once: "N players joined", or "Name joined" when the last
+    // batch held a single player (the default labels of LiveRoom.Lobby). Which one is showing
+    // depends on how the thirty joins were folded, so the check accepts both.
+    await expect(host.locator('[data-slot="room-lobby-announce"]')).toHaveText(
+      /^(\d+ players|.+) joined$/,
+    );
     // Thirty joins did not cost thirty broadcasts to every phone: they were folded together.
     await expect
       .poll(() => lastState(realtime).state.players.length, { timeout: 10_000 })
