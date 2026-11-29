@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 
-// @interlace/calendar v1.1.1 — Interlace design system.
+// @interlace/calendar v1.1.2 — Interlace design system.
 // Docs, props and live preview: https://ds.interlace.tools/c/calendar
 // What changed since: https://ds.interlace.tools/c/calendar#history
 // Generated banner — keep it, the upgrade diff reads this version.
@@ -470,7 +470,7 @@ const Calendar = React.forwardRef<HTMLDivElement, CalendarProps>(function Calend
                       onKeyDown={(e) => onDayKeyDown(e, date)}
                       onFocus={() => setFocused(date)}
                       className={cn(
-                        'relative mx-auto flex aspect-square w-full max-w-11 min-w-0 items-center justify-center rounded-lg text-sm tabular-nums outline-none',
+                        'relative mx-auto flex aspect-square w-full max-w-11 min-w-0 items-center justify-center rounded-lg text-sm tabular-nums focus-visible:outline-hidden',
                         'transition-[color,background-color,box-shadow,scale] duration-(--duration-fast) ease-enter',
                         'focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background',
                         state === 'open' && 'hover:bg-accent hover:text-accent-foreground',

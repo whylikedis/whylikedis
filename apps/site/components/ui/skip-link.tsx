@@ -1,6 +1,6 @@
 import * as React from 'react';
 
-// @interlace/skip-link v2.1.0 — Interlace design system.
+// @interlace/skip-link v2.1.1 — Interlace design system.
 // Docs, props and live preview: https://ds.interlace.tools/c/skip-link
 // What changed since: https://ds.interlace.tools/c/skip-link#history
 // Generated banner — keep it, the upgrade diff reads this version.
@@ -79,7 +79,7 @@ export const SkipLink = React.forwardRef<HTMLAnchorElement, SkipLinkProps>(
         'focus-visible:bg-background focus-visible:px-4 focus-visible:py-2',
         'focus-visible:text-sm focus-visible:font-medium focus-visible:text-foreground',
         'focus-visible:shadow-lg',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
+        'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
         className,
       )}
       {...props}

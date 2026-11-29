@@ -1,6 +1,6 @@
 import * as React from "react";
 
-// @interlace/topbar v2.7.0 — Interlace design system.
+// @interlace/topbar v2.8.0 — Interlace design system.
 // Docs, props and live preview: https://ds.interlace.tools/c/topbar
 // What changed since: https://ds.interlace.tools/c/topbar#history
 // Generated banner — keep it, the upgrade diff reads this version.
@@ -39,6 +39,11 @@ import * as React from "react";
  *
  * The row is at least 3.5rem tall and grows to fit a taller logo, such as a
  * stacked multi-script `Wordmark`, so the logo slot never clips.
+ *
+ * A `logo` that is a link must be named by the words printed on it (WCAG 2.5.3,
+ * Label in Name). For a multi-script `Wordmark`, leave its `label` out and pass
+ * `hint=", home"`: the link is then named by its lines, each in its own `lang`.
+ * See the `Wordmark` "Name" section.
  *
  * ## Groups
  *

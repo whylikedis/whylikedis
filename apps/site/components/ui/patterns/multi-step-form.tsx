@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 
-// @interlace/multi-step-form v2.1.2 — Interlace design system.
+// @interlace/multi-step-form v2.1.3 — Interlace design system.
 // Docs, props and live preview: https://ds.interlace.tools/c/multi-step-form
 // What changed since: https://ds.interlace.tools/c/multi-step-form#history
 // Generated banner — keep it, the upgrade diff reads this version.
@@ -221,7 +221,7 @@ function MultiStepFormStep({
           id={titleId}
           tabIndex={-1}
           data-slot="multi-step-form-title"
-          className="text-h3 font-heading font-semibold text-balance outline-none"
+          className="text-h3 font-heading font-semibold text-balance focus-visible:outline-hidden"
         >
           <span className="sr-only">{ctx.labels.stepOf(index + 1, ctx.steps.length)}, </span>
           {title}
@@ -493,7 +493,7 @@ const MultiStepForm = React.forwardRef<HTMLFormElement, MultiStepFormProps>(func
                     <button
                       type="button"
                       onClick={() => goTo(s.id)}
-                      className="hover:text-primary -m-1 flex w-[calc(100%+0.5rem)] min-w-0 items-center gap-2 rounded-md p-1 text-start outline-none transition-colors duration-(--duration-fast) ease-enter focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                      className="hover:text-primary -m-1 flex w-[calc(100%+0.5rem)] min-w-0 items-center gap-2 rounded-md p-1 text-start focus-visible:outline-hidden transition-colors duration-(--duration-fast) ease-enter focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                     >
                       {marker}
                     </button>
