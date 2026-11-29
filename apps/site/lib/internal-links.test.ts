@@ -57,7 +57,8 @@ test('every internal href in app/ and components/ is a page', () => {
       .join('\n');
     for (const m of code.matchAll(/href=(?:"|\{?['"`])(\/[^"'`{}#?]*)/g)) {
       const segs = m[1].split('/').filter(Boolean);
-      if (!known.some((r) => matches(r, segs))) missing.push(`${file}: ${m[1]}`);
+      if (!known.some((r) => matches(r, segs)))
+        missing.push(`${file}: ${m[1]}`);
     }
   }
   assert.deepEqual(missing, []);
