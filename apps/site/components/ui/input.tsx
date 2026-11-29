@@ -1,6 +1,6 @@
 import * as React from 'react';
 
-// @interlace/input v2.2.0 — Interlace design system.
+// @interlace/input v2.2.1 — Interlace design system.
 // Docs, props and live preview: https://ds.interlace.tools/c/input
 // What changed since: https://ds.interlace.tools/c/input#history
 // Generated banner — keep it, the upgrade diff reads this version.
@@ -63,7 +63,7 @@ const Input = React.forwardRef<HTMLInputElement, React.ComponentProps<'input'>>(
         data-slot="input"
         data-min-viewport={String(MIN_VIEWPORT)}
         className={cn(
-          "file:text-foreground placeholder:text-muted-foreground selection:bg-primary selection:text-primary-foreground border-input h-control w-full min-w-0 rounded-lg border bg-background text-foreground px-3 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm",
+          "file:text-foreground placeholder:text-muted-foreground selection:bg-primary selection:text-primary-foreground border-input h-control w-full min-w-0 rounded-lg border bg-background text-foreground px-3 py-1 text-base shadow-xs transition-[color,box-shadow] focus-visible:outline-hidden file:inline-flex file:h-7 file:border-0 file:bg-transparent file:text-sm file:font-medium disabled:pointer-events-none disabled:cursor-not-allowed disabled:opacity-50 md:text-sm",
           'focus-visible:border-ring focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background',
           'aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive',
           className,

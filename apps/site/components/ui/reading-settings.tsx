@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 
-// @interlace/reading-settings v1.0.0 — Interlace design system.
+// @interlace/reading-settings v1.0.1 — Interlace design system.
 // Docs, props and live preview: https://ds.interlace.tools/c/reading-settings
 // What changed since: https://ds.interlace.tools/c/reading-settings#history
 // Generated banner — keep it, the upgrade diff reads this version.
@@ -46,7 +46,7 @@ import { Toggle } from '@/components/ui/toggle';
 const STEP = cn(
   'inline-flex h-control-sm min-w-control-sm items-center justify-center rounded-md px-2 text-ui-sm font-medium',
   'text-foreground transition-colors hover:bg-accent hover:text-accent-foreground',
-  'focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none',
+  'focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-hidden',
   'aria-disabled:pointer-events-none aria-disabled:opacity-40',
 );
 

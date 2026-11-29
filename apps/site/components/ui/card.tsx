@@ -1,6 +1,6 @@
 import * as React from 'react';
 
-// @interlace/card v2.4.0 — Interlace design system.
+// @interlace/card v2.4.1 — Interlace design system.
 // Docs, props and live preview: https://ds.interlace.tools/c/card
 // What changed since: https://ds.interlace.tools/c/card#history
 // Generated banner — keep it, the upgrade diff reads this version.
@@ -186,7 +186,7 @@ type CardLinkProps = React.ComponentProps<'a'> & {
 };
 
 const CARD_LINK =
-  "hover:underline underline-offset-4 focus-visible:outline-none after:absolute after:inset-0 after:rounded-lg after:content-['']";
+  "hover:underline underline-offset-4 focus-visible:outline-hidden after:absolute after:inset-0 after:rounded-lg after:content-['']";
 
 function CardLink({ asChild, className, children, ...props }: CardLinkProps) {
   if (asChild && React.isValidElement(children)) {

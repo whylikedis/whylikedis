@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 
-// @interlace/round-summary v1.0.0 — Interlace design system.
+// @interlace/round-summary v1.0.1 — Interlace design system.
 // Docs, props and live preview: https://ds.interlace.tools/c/round-summary
 // What changed since: https://ds.interlace.tools/c/round-summary#history
 // Generated banner — keep it, the upgrade diff reads this version.
@@ -146,7 +146,7 @@ function RoundSummary({
           id={`${id}-title`}
           tabIndex={focusOnMount ? -1 : undefined}
           data-slot="round-summary-title"
-          className="font-heading text-h2 font-semibold text-balance outline-none"
+          className="font-heading text-h2 font-semibold text-balance focus-visible:outline-hidden"
         >
           {title}
         </Heading>

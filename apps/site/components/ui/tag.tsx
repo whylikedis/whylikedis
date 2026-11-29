@@ -1,6 +1,6 @@
 import * as React from 'react';
 
-// @interlace/tag v1.4.0 — Interlace design system.
+// @interlace/tag v1.4.1 — Interlace design system.
 // Docs, props and live preview: https://ds.interlace.tools/c/tag
 // What changed since: https://ds.interlace.tools/c/tag#history
 // Generated banner — keep it, the upgrade diff reads this version.
@@ -80,7 +80,7 @@ const tagVariants = cva(
     // Brand-accent hover lift (only on the interactive surface).
     'hover:border-primary/60',
     // Standard focus ring contract.
-    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
+    'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
   ].join(' '),
   {
     variants: {

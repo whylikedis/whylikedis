@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 
-// @interlace/toggle v2.2.0 — Interlace design system.
+// @interlace/toggle v2.2.1 — Interlace design system.
 // Docs, props and live preview: https://ds.interlace.tools/c/toggle
 // What changed since: https://ds.interlace.tools/c/toggle#history
 // Generated banner — keep it, the upgrade diff reads this version.
@@ -56,7 +56,7 @@ const toggleVariants = cva(
   cn(
     'inline-flex items-center justify-center gap-2 rounded-lg text-sm font-medium transition-[color,background-color,box-shadow,scale] duration-(--duration-fast) ease-enter motion-safe:active:scale-[0.97]',
     'hover:bg-muted hover:text-muted-foreground',
-    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
+    'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
     'disabled:pointer-events-none disabled:opacity-50',
     'data-[pressed]:bg-accent data-[pressed]:text-accent-foreground',
   ),
