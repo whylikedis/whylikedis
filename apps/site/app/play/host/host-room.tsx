@@ -301,7 +301,7 @@ function Stage({
           </Typography>
           <Cluster gap="sm">
             <Button render={<Link href="/play/" />}>Host another game</Button>
-            <Button variant="outline" render={<Link href="/answers/" />}>
+            <Button variant="outline" render={<Link href="/facts/" />}>
               Read the answers
             </Button>
           </Cluster>

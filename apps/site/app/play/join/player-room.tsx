@@ -339,7 +339,7 @@ function InRoom({
           <Typography as="h1" variant="h2">
             The game has ended
           </Typography>
-          <Button variant="outline" render={<Link href="/answers/" />}>
+          <Button variant="outline" render={<Link href="/facts/" />}>
             Read the answers
           </Button>
         </Stack>
