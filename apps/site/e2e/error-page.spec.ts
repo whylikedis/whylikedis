@@ -93,17 +93,29 @@ test('if the error screen cannot load, a plain one with the same ways out is sho
     if (body.includes('error-fallback-title')) return route.abort();
     return route.fulfill({ response: res, body });
   });
-  await page.goto(CRASH);
-  await expect(page.getByText('Something went wrong here')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Go back' })).toBeVisible();
-  await expect(page.locator('[data-slot="error-fallback-title"]')).toHaveCount(
-    0,
-  );
-  const log = await page.evaluate(() =>
-    (window as Probe).__e2eRecentErrors?.(),
-  );
-  expect((log ?? []).filter((r) => r.message.includes(MARKER))).toHaveLength(1);
+  try {
+    await page.goto(CRASH);
+    await expect(page.getByText('Something went wrong here')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Go back' })).toBeVisible();
+    await expect(
+      page.locator('[data-slot="error-fallback-title"]'),
+    ).toHaveCount(0);
+    // The plain fallback reports in an effect, which runs after the buttons are on screen.
+    await expect
+      .poll(async () => {
+        const log = await page.evaluate(() =>
+          (window as Probe).__e2eRecentErrors?.(),
+        );
+        return (log ?? []).filter((r) => r.message.includes(MARKER)).length;
+      })
+      .toBe(1);
+  } finally {
+    // A chunk request can still be inside route.fetch() when the test ends. Without this, its
+    // "Response has been disposed" error lands on the next test of the worker. 'ignoreErrors'
+    // does not wait for those handlers and silently catches what they throw after removal.
+    await page.unrouteAll({ behavior: 'ignoreErrors' });
+  }
 });
 
 test('Go back leaves the broken page', async ({ page }) => {
