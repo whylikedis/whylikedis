@@ -7,7 +7,7 @@ import {
   supabaseAccountAdapter,
   type AccountClient,
 } from '@/lib/supabase/account-adapter';
-import { reportError } from '@/lib/error-report';
+import { reportError } from '@/lib/error-report-core';
 import { AUTH_ENABLED } from '@/lib/supabase/config';
 import { supabaseLater } from '@/lib/supabase/lazy';
 

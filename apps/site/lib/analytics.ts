@@ -7,7 +7,7 @@
 // Off unless NEXT_PUBLIC_POSTHOG_KEY is set (a public project key, set on Vercel, never in this
 // repository), so a local build and a preview without the key send nothing.
 
-import { reportError } from '@/lib/error-report';
+import { reportError } from '@/lib/error-report-core';
 
 const KEY = process.env.NEXT_PUBLIC_POSTHOG_KEY;
 const HOST = process.env.NEXT_PUBLIC_POSTHOG_HOST ?? 'https://us.i.posthog.com';

@@ -4,13 +4,25 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { attachGlobalHandlers, createErrorLog } from './error-report-model.ts';
+import {
+  attachGlobalHandlers,
+  buildReport,
+  createCoreLog,
+  DEFAULT_LIMITS,
+} from './error-report-log-model.ts';
 
 const read = (path: string) =>
   readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 
 test('the global handlers report an uncaught error and an unhandled rejection', () => {
-  const log = createErrorLog({ makeId: () => 'id', now: () => 1 });
+  const log = createCoreLog({
+    max: 25,
+    coalesceMs: 0,
+    makeId: () => 'id',
+    now: () => 1,
+    build: (error, where, fatal, meta) =>
+      buildReport(error, where, fatal, meta, DEFAULT_LIMITS),
+  });
   const listeners = new Map<string, (event: unknown) => void>();
   attachGlobalHandlers(
     {
@@ -35,6 +47,29 @@ test('the app installs the global handlers once, in a client component', () => {
   const source = read('app/intent-bridge.tsx');
   assert.match(source, /^'use client'/);
   assert.match(source, /installGlobalHandlers\(\)/);
+});
+
+// The first load carries only the small core. The model (formatting, redaction, persistence) and the
+// fallback are for the two error screens; a page that imported them would cost every page's bytes.
+test('nothing on a first load imports the heavier error-report modules', () => {
+  const heavy = /error-report-model|patterns\/error-fallback/;
+  for (const file of [
+    'app/intent-bridge.tsx',
+    'app/account/account-view.tsx',
+    'components/account-button.tsx',
+    'lib/analytics.ts',
+    'lib/player.ts',
+  ]) {
+    assert.doesNotMatch(read(file), heavy, file);
+  }
+  // The two error screens reach the fallback through a lazy import, so it is not in any first load.
+  for (const file of ['app/error.tsx', 'app/global-error.tsx']) {
+    assert.match(read(file), /from '\.\/lazy-error-fallback'/, file);
+    assert.doesNotMatch(read(file), heavy, file);
+  }
+  const lazy = read('app/lazy-error-fallback.tsx');
+  assert.match(lazy, /import\('@\/components\/ui\/patterns\/error-fallback'\)/);
+  assert.doesNotMatch(lazy, /^import [^t].*patterns\/error-fallback/m);
 });
 
 test('a route that throws shows the error screen, and so does the root layout', () => {

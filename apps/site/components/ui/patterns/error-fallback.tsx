@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 
-// @interlace/error-fallback v1.0.0 — Interlace design system.
+// @interlace/error-fallback v1.0.1 — Interlace design system.
 // Docs, props and live preview: https://ds.interlace.tools/c/error-fallback
 // What changed since: https://ds.interlace.tools/c/error-fallback#history
 // Generated banner — keep it, the upgrade diff reads this version.
@@ -104,7 +104,7 @@ import {
   type ErrorFallbackLabels,
   type ErrorReport,
 } from '@/lib/error-report-model';
-import { reportError } from '@/lib/error-report';
+import { reportError } from '@/lib/error-report-core';
 import { Button } from '@/components/ui/button';
 import { Typography } from '@/components/ui/typography';
 
