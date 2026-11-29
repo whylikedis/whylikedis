@@ -7,6 +7,8 @@
 // Off unless NEXT_PUBLIC_POSTHOG_KEY is set (a public project key, set on Vercel, never in this
 // repository), so a local build and a preview without the key send nothing.
 
+import { reportError } from '@/lib/error-report';
+
 const KEY = process.env.NEXT_PUBLIC_POSTHOG_KEY;
 const HOST = process.env.NEXT_PUBLIC_POSTHOG_HOST ?? 'https://us.i.posthog.com';
 
@@ -94,8 +96,9 @@ export function capture<E extends keyof AnalyticsEvents>(
       body,
       keepalive: true,
       credentials: 'omit',
-    }).catch(() => {});
-  } catch {
-    // Analytics never breaks a page.
+    }).catch((error) => reportError(error, 'analytics: send'));
+  } catch (error) {
+    // Analytics never breaks a page; the failure is noted on the device and goes nowhere else.
+    reportError(error, 'analytics: send');
   }
 }

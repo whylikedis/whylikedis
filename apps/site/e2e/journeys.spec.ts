@@ -339,3 +339,46 @@ test.describe('sign in and account', () => {
     });
   }
 });
+
+test.describe('the account menu in the bar', () => {
+  test.use({ viewport: PHONE });
+
+  test('signed out it is a Sign in link that carries the page; signed in it names the person, links to the account and signs out', async ({
+    page,
+  }) => {
+    await page.goto('/how-we-check/');
+    await settle(page);
+    const bar = page.getByRole('banner');
+    await expect(bar.getByRole('link', { name: 'Sign in' })).toHaveAttribute(
+      'href',
+      '/sign-in/?next=%2Fhow-we-check%2F',
+    );
+
+    await page.goto('/sign-in/');
+    await settle(page);
+    // On the sign-in page the link does not point back at itself with a ?next=.
+    await expect(bar.getByRole('link', { name: 'Sign in' })).toHaveAttribute(
+      'href',
+      '/sign-in/',
+    );
+    await page
+      .getByRole('textbox', { name: 'Email' })
+      .fill('reader@example.com');
+    await page.getByRole('button', { name: 'Email me a code' }).click();
+    await page
+      .getByRole('textbox', { name: 'Code from the email' })
+      .first()
+      .click();
+    await page.keyboard.type(OTP);
+    await expect(page).toHaveURL(/\/account\/$/);
+
+    await page.goto('/how-we-check/');
+    await settle(page);
+    await bar.getByRole('button', { name: /^Account menu for / }).click();
+    await expect(
+      page.getByRole('menuitem', { name: 'Your account' }),
+    ).toHaveAttribute('href', '/account/');
+    await page.getByRole('menuitem', { name: 'Sign out' }).click();
+    await expect(bar.getByRole('link', { name: 'Sign in' })).toBeVisible();
+  });
+});

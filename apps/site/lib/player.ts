@@ -15,6 +15,7 @@ import {
   type PlayerDoc,
   type Score,
 } from '@whylikedis/games';
+import { reportError } from '@/lib/error-report';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 const memory = new Map<string, string>();
@@ -68,7 +69,8 @@ export function usePlayer(): WebPlayer {
         ref.current = value;
         setDoc(value);
       })
-      .catch(() => {
+      .catch((error) => {
+        reportError(error, 'player: load');
         if (!live) return;
         ref.current = emptyPlayer();
         setDoc(ref.current);
@@ -84,7 +86,9 @@ export function usePlayer(): WebPlayer {
       const next = { ...cur, events: [...cur.events, make(cur.device)] };
       ref.current = next;
       setDoc(next);
-      void persisted.save(next).catch(() => {});
+      void persisted
+        .save(next)
+        .catch((error) => reportError(error, 'player: save'));
     },
     [persisted],
   );
@@ -126,7 +130,9 @@ export function usePlayer(): WebPlayer {
       const next = { ...(ref.current ?? emptyPlayer()), goal };
       ref.current = next;
       setDoc(next);
-      void persisted.save(next).catch(() => {});
+      void persisted
+        .save(next)
+        .catch((error) => reportError(error, 'player: save'));
     },
     [persisted],
   );

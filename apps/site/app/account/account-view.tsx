@@ -10,7 +10,9 @@ import {
   SignInMethods,
   type SignInMethod,
 } from '@/components/ui/patterns/sign-in-methods';
-import { initials, type Profile } from '@/lib/profile';
+import { reportError } from '@/lib/error-report';
+import { accountInitials } from '@/components/ui/patterns/account-menu-model';
+import type { Profile } from '@/lib/profile';
 import { supabase } from '@/lib/supabase/client';
 import {
   AUTH_ENABLED,
@@ -136,10 +138,12 @@ export function AccountView() {
         redirectTo: `${window.location.origin}/auth/callback/?next=/account/`,
       },
     });
-    if (e)
+    if (e) {
+      reportError(e, 'account: connect');
       setError(
         'That account could not be connected. It may already belong to another account here.',
       );
+    }
   };
 
   const disconnect = async (id: string) => {
@@ -148,11 +152,12 @@ export function AccountView() {
     );
     if (!identity) return;
     const { error: e } = await supabase().auth.unlinkIdentity(identity);
-    if (e)
+    if (e) {
+      reportError(e, 'account: disconnect');
       setError(
         'That sign-in method could not be disconnected. Please try again.',
       );
-    else await load();
+    } else await load();
   };
 
   return (
@@ -170,7 +175,13 @@ export function AccountView() {
                 referrerPolicy="no-referrer"
               />
             ) : null}
-            <AvatarFallback>{initials(p)}</AvatarFallback>
+            <AvatarFallback>
+              {accountInitials({
+                firstName: p.first_name,
+                lastName: p.last_name,
+                email: p.email,
+              })}
+            </AvatarFallback>
           </Avatar>
           <p className="text-muted-foreground text-sm">
             Your photo comes from the account you signed in with.

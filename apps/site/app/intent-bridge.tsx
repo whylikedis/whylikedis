@@ -1,9 +1,10 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { IntentProvider, type IntentEvent } from '@/hooks/use-intent';
 import { capture } from '@/lib/analytics';
+import { installGlobalHandlers } from '@/lib/error-report';
 
 // Turns Interlace intents into the site's anonymous analytics events. Every page is wrapped once,
 // in the layout, so a page or component only declares intent (`data-intent`, an intent hook) and
@@ -56,6 +57,9 @@ export function toAnalytics(event: IntentEvent): void {
 
 export function IntentBridge({ children }: { children: ReactNode }) {
   const page = usePathname();
+  // Failures nothing caught (an error, a rejected promise) are noted in this device's log. Nothing
+  // is sent: no reporter is set.
+  useEffect(() => installGlobalHandlers(), []);
   return (
     <IntentProvider onIntent={toAnalytics} page={page}>
       {children}

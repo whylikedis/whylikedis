@@ -5,7 +5,7 @@
 // colour on a rounded corner). A reader never saw it; a screenshot comparison cannot tell it from
 // a change. These checks take the same frames, on a slow CPU as a slow runner has, and want them all
 // alike. Chromium only: the slow CPU is a Chromium switch.
-import { expect, settle, test } from './fixtures';
+import { expect, OTP, settle, test } from './fixtures';
 
 const FRAMES = 5;
 const PAGES = ['/', '/questions/', '/daily/', '/how-we-check/'];
@@ -104,6 +104,51 @@ test.describe('the bar does not move when the session is read', () => {
       await settle(page);
       await expect(
         page.getByRole('banner').getByRole('link', { name: 'Sign in' }),
+      ).toBeVisible();
+      expect(await left(page)).toBe(atFirstPaint);
+    });
+  }
+
+  // The same bar once someone is signed in: the avatar takes the room "Sign in" held, so the
+  // button beside it still sits where the first paint put it.
+  for (const [name, width] of Object.entries(WIDTHS)) {
+    test(`signed in, at ${name}`, async ({ browser, page, baseURL }) => {
+      const left = (p: typeof page) =>
+        p
+          .getByRole('banner')
+          .getByRole('button', { name: 'Reading settings' })
+          .evaluate((e) => Math.round(e.getBoundingClientRect().left));
+
+      const bare = await browser.newContext({
+        baseURL,
+        javaScriptEnabled: false,
+        viewport: { width, height: 900 },
+      });
+      const first = await bare.newPage();
+      await first.goto('/');
+      const atFirstPaint = await left(first);
+      await bare.close();
+
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto('/sign-in/');
+      await settle(page);
+      await page
+        .getByRole('textbox', { name: 'Email' })
+        .fill('reader@example.com');
+      await page.getByRole('button', { name: 'Email me a code' }).click();
+      await page
+        .getByRole('textbox', { name: 'Code from the email' })
+        .first()
+        .click();
+      await page.keyboard.type(OTP);
+      await expect(page).toHaveURL(/\/account\/$/);
+
+      await page.goto('/');
+      await settle(page);
+      await expect(
+        page
+          .getByRole('banner')
+          .getByRole('button', { name: /^Account menu for / }),
       ).toBeVisible();
       expect(await left(page)).toBe(atFirstPaint);
     });
