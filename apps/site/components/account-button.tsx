@@ -7,6 +7,7 @@ import {
   supabaseAccountAdapter,
   type AccountClient,
 } from '@/lib/supabase/account-adapter';
+import { reportError } from '@/lib/error-report';
 import { AUTH_ENABLED } from '@/lib/supabase/config';
 import { supabaseLater } from '@/lib/supabase/lazy';
 
@@ -14,6 +15,7 @@ import { supabaseLater } from '@/lib/supabase/lazy';
 const ADAPTER = AUTH_ENABLED
   ? supabaseAccountAdapter(
       supabaseLater as unknown as () => Promise<AccountClient>,
+      (error) => reportError(error, 'account: profile'),
     )
   : null;
 const LINKS = [{ label: 'Your account', href: '/account/' }] as const;

@@ -10,6 +10,7 @@ import {
   SignInMethods,
   type SignInMethod,
 } from '@/components/ui/patterns/sign-in-methods';
+import { reportError } from '@/lib/error-report';
 import { accountInitials } from '@/components/ui/patterns/account-menu-model';
 import type { Profile } from '@/lib/profile';
 import { supabase } from '@/lib/supabase/client';
@@ -137,10 +138,12 @@ export function AccountView() {
         redirectTo: `${window.location.origin}/auth/callback/?next=/account/`,
       },
     });
-    if (e)
+    if (e) {
+      reportError(e, 'account: connect');
       setError(
         'That account could not be connected. It may already belong to another account here.',
       );
+    }
   };
 
   const disconnect = async (id: string) => {
@@ -149,11 +152,12 @@ export function AccountView() {
     );
     if (!identity) return;
     const { error: e } = await supabase().auth.unlinkIdentity(identity);
-    if (e)
+    if (e) {
+      reportError(e, 'account: disconnect');
       setError(
         'That sign-in method could not be disconnected. Please try again.',
       );
-    else await load();
+    } else await load();
   };
 
   return (

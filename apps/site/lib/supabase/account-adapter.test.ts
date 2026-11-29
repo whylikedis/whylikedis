@@ -76,3 +76,24 @@ test('a sign-out event reports signed out, and unsubscribing stops the listener'
   stop?.();
   assert.equal(f.unsubscribed(), 1);
 });
+
+test('a profile row that cannot be read is handed to onProfileError, and the session account stays', async () => {
+  const { client } = fake({ user: USER }, null);
+  const boom = new Error('profiles down');
+  (client as { from: unknown }).from = () => ({
+    select: () => ({
+      eq: () => ({ maybeSingle: () => Promise.reject(boom) }),
+    }),
+  });
+  const errors: unknown[] = [];
+  const adapter = supabaseAccountAdapter(
+    async () => client,
+    (e) => errors.push(e),
+  );
+  assert.deepEqual(await adapter.read(), {
+    id: 'u1',
+    email: 'dana@example.com',
+  });
+  await later();
+  assert.deepEqual(errors, [boom]);
+});

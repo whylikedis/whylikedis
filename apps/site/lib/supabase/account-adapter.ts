@@ -39,6 +39,8 @@ const PROFILE_COLUMNS = 'id, first_name, last_name, email, avatar_url';
  */
 export function supabaseAccountAdapter(
   client: () => Promise<AccountClient>,
+  // A profile row that could not be read leaves the session's own account in place.
+  onProfileError: (error: unknown) => void = () => undefined,
 ): AccountAdapter {
   let publish: ((account: Account | null) => void) | undefined;
 
@@ -54,19 +56,16 @@ export function supabaseAccountAdapter(
           .select(PROFILE_COLUMNS)
           .eq('id', user.id)
           .maybeSingle(),
-      ).then(
-        ({ data }) => {
-          if (data)
-            publish?.({
-              id: user.id,
-              firstName: data.first_name,
-              lastName: data.last_name,
-              email: data.email ?? user.email,
-              imageUrl: data.avatar_url,
-            });
-        },
-        () => undefined,
-      );
+      ).then(({ data }) => {
+        if (data)
+          publish?.({
+            id: user.id,
+            firstName: data.first_name,
+            lastName: data.last_name,
+            email: data.email ?? user.email,
+            imageUrl: data.avatar_url,
+          });
+      }, onProfileError);
     }, 0);
     return basic(user);
   };
