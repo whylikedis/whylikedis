@@ -28,7 +28,9 @@ export async function runAxe(
 ): Promise<AxeRun> {
   const passes = [await new AxeBuilder({ page }).withTags(AA).analyze()];
   if (enhanced)
-    passes.push(await new AxeBuilder({ page }).withRules(ENHANCED_RULES).analyze());
+    passes.push(
+      await new AxeBuilder({ page }).withRules(ENHANCED_RULES).analyze(),
+    );
   const ids = new Set<string>();
   const violations: AxeRun['violations'] = [];
   for (const r of passes) {
