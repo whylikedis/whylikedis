@@ -13,7 +13,7 @@ import {
   PROVIDERS,
   type ProviderId,
 } from '@/lib/supabase/config';
-import { safeNext } from '@/lib/supabase/safe-next';
+import { safeReturnPath } from '@/components/ui/patterns/account-menu-model';
 
 // What a reason in ?error= means, in words a parent can act on.
 const ERRORS: Record<string, string> = {
@@ -31,7 +31,7 @@ const errorText = (code: string | null) =>
 export function SignInPanel() {
   const router = useRouter();
   const params = useSearchParams();
-  const next = safeNext(params.get('next'));
+  const next = safeReturnPath(params.get('next'), '/account/');
   const [lastUsed, setLastUsed] = useState<string>();
   const [sentTo, setSentTo] = useState<string>();
   const [error, setError] = useState(errorText(params.get('error')));

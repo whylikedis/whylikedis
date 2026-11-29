@@ -1,13 +1,13 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { AUTH_ENABLED } from '@/lib/supabase/config';
-import { safeNext } from '@/lib/supabase/safe-next';
+import { safeReturnPath } from '@/components/ui/patterns/account-menu-model';
 import { supabaseServer } from '@/lib/supabase/server';
 
 // Where a provider sends someone back after they say yes: swap the one-time code for a
 // session, then go where they were headed. Any failure goes back to the sign-in page with a reason.
 export async function GET(request: NextRequest) {
   const url = request.nextUrl;
-  const next = safeNext(url.searchParams.get('next'));
+  const next = safeReturnPath(url.searchParams.get('next'), '/account/');
   const back = (reason: string) =>
     NextResponse.redirect(
       new URL(

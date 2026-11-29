@@ -10,7 +10,8 @@ import {
   SignInMethods,
   type SignInMethod,
 } from '@/components/ui/patterns/sign-in-methods';
-import { initials, type Profile } from '@/lib/profile';
+import { accountInitials } from '@/components/ui/patterns/account-menu-model';
+import type { Profile } from '@/lib/profile';
 import { supabase } from '@/lib/supabase/client';
 import {
   AUTH_ENABLED,
@@ -170,7 +171,13 @@ export function AccountView() {
                 referrerPolicy="no-referrer"
               />
             ) : null}
-            <AvatarFallback>{initials(p)}</AvatarFallback>
+            <AvatarFallback>
+              {accountInitials({
+                firstName: p.first_name,
+                lastName: p.last_name,
+                email: p.email,
+              })}
+            </AvatarFallback>
           </Avatar>
           <p className="text-muted-foreground text-sm">
             Your photo comes from the account you signed in with.
