@@ -59,6 +59,15 @@ for (const c of cards) {
 }
 assert.match(html, /<meta name="robots" content="noindex, nofollow"/);
 assert.match(page('index'), /Where we stand/);
+// The test-only crash page is a route in the e2e build (E2E_FIXTURES=1) and in no other build.
+const routes = Object.keys(
+  JSON.parse(read('.next/server/app-paths-manifest.json')),
+);
+assert.equal(
+  routes.some((r) => r.startsWith('/e2e-crash')),
+  process.env.E2E_FIXTURES === '1',
+  `the e2e-crash route ${process.env.E2E_FIXTURES === '1' ? 'is missing from the e2e build' : 'is in a build that is not the e2e build'}; routes: ${routes.join(', ')}`,
+);
 console.log(
   `site check: ${verified.length} verified cards in full and on their own pages, ${cards.length - verified.length} drafts by claim only`,
 );
