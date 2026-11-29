@@ -80,6 +80,32 @@ test('Try again runs the boundary reset: the page comes back once it can render'
   await expect(page.locator('section[role="alert"]')).toHaveCount(0);
 });
 
+test('if the error screen cannot load, a plain one with the same ways out is shown and the failure is still logged', async ({
+  page,
+}) => {
+  test
+    .info()
+    .annotations.push({ type: 'console-error', description: 'ERR_FAILED' });
+  // Block only the lazily loaded chunk (the one holding the real fallback's title slot).
+  await page.route('**/_next/static/**/*.js', async (route) => {
+    const res = await route.fetch();
+    const body = await res.text();
+    if (body.includes('error-fallback-title')) return route.abort();
+    return route.fulfill({ response: res, body });
+  });
+  await page.goto(CRASH);
+  await expect(page.getByText('Something went wrong here')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Go back' })).toBeVisible();
+  await expect(page.locator('[data-slot="error-fallback-title"]')).toHaveCount(
+    0,
+  );
+  const log = await page.evaluate(() =>
+    (window as Probe).__e2eRecentErrors?.(),
+  );
+  expect((log ?? []).filter((r) => r.message.includes(MARKER))).toHaveLength(1);
+});
+
 test('Go back leaves the broken page', async ({ page }) => {
   await page.goto('/');
   await page.goto(CRASH);

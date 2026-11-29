@@ -1,12 +1,13 @@
 'use client';
 
 import { ErrorFallback } from './lazy-error-fallback';
-import { THEME_SCRIPT } from '@/lib/theme-script';
-import './typefaces';
 import './globals.css';
 
 // The last resort: the root layout itself threw, so there is no header, footer or page. It must
-// bring its own <html> and <body>, and the styles the layout would have brought.
+// bring its own <html> and <body>, and the styles the layout would have brought. Nothing else is
+// in it: the typefaces, the theme script and the styled screen come with the lazy chunk, and only
+// when this happens. Until then the page shows a plain message with the same two ways out, set in
+// the fallback faces globals.css names.
 export default function GlobalError({
   error,
   reset,
@@ -15,10 +16,7 @@ export default function GlobalError({
   reset: () => void;
 }) {
   return (
-    <html lang="en" data-density="comfortable" suppressHydrationWarning>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
-      </head>
+    <html lang="en" data-density="comfortable">
       <body className="bg-background text-foreground font-body flex min-h-dvh flex-col">
         <main className="mx-auto w-full max-w-xl px-4 py-16">
           <ErrorFallback

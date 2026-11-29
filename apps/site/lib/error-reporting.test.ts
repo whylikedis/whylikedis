@@ -68,8 +68,25 @@ test('nothing on a first load imports the heavier error-report modules', () => {
     assert.doesNotMatch(read(file), heavy, file);
   }
   const lazy = read('app/lazy-error-fallback.tsx');
-  assert.match(lazy, /import\('@\/components\/ui\/patterns\/error-fallback'\)/);
-  assert.doesNotMatch(lazy, /^import [^t].*patterns\/error-fallback/m);
+  assert.match(lazy, /import\('\.\/error-screen'\)/);
+  assert.doesNotMatch(
+    lazy,
+    /^import [^t].*(patterns\/error-fallback|error-screen)/m,
+  );
+  // The styled screen and what only it needs live in the lazy chunk.
+  const screen = read('app/error-screen.tsx');
+  assert.match(screen, /from '@\/components\/ui\/patterns\/error-fallback'/);
+  assert.match(screen, /import '\.\/typefaces'/);
+  assert.match(screen, /THEME_SCRIPT/);
+});
+
+// The last-resort screen is a bare shell: the typefaces' setup and the 8 kB theme script would be in
+// every page's first load otherwise (measured in budget.json), for a screen almost nobody sees.
+test('the last-resort error screen is a bare shell', () => {
+  const root = read('app/global-error.tsx');
+  assert.doesNotMatch(root, /^import .*(typefaces|theme-script)/m);
+  assert.match(root, /<html[^>]*lang="en"/);
+  assert.match(root, /<body/);
 });
 
 test('a route that throws shows the error screen, and so does the root layout', () => {
