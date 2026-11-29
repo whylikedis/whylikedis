@@ -45,8 +45,8 @@ function Plain({ error, reset, retry, where, onBack }: Props) {
 }
 
 const Loaded = lazy(() =>
-  import('@/components/ui/patterns/error-fallback').then(
-    (m) => ({ default: m.ErrorFallback }),
+  import('./error-screen').then(
+    (m) => ({ default: m.ErrorScreen }),
     () => ({ default: Plain }),
   ),
 );
