@@ -131,3 +131,16 @@ test('robots.txt and the sitemap leave out what is held back or private', async 
     expect(sitemap).not.toContain(path);
   }
 });
+
+test('the street sign in the bar is one link named by its three lines and where it goes', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await settle(page);
+  const home = page.getByRole('banner').getByRole('link').first();
+  await expect(home).toHaveAttribute('href', '/');
+  // Label in Name (WCAG 2.5.3): the name holds every visible line, then says where the link goes.
+  await expect(home).toHaveAccessibleName(
+    /^למה ככה\s+ليش هيك\s+WHYLIKEDIS\s*, home$/,
+  );
+});

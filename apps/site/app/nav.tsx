@@ -70,11 +70,9 @@ export function Nav() {
         // The street sign keeps the sign face (Heebo), not the serif the headings use.
         <span style={{ '--font-heading': 'var(--font-sans)' } as CSSProperties}>
           <Wordmark
-            label="WhyLikeDIs, home"
-            // Label in Name (WCAG 2.5.3): a link named differently from the words on it fails
-            // axe-core 4.14. So the link takes its name from its lines, each read in its own
-            // language, and a hidden "home" says where it goes.
-            aria-label={undefined}
+            // The link is named by its lines, each read in its own language (WCAG 2.5.3, Label in
+            // Name); the hint says where it goes.
+            hint=", home"
             href="/"
             size="responsive"
             // The bar is the page colour (solid once scrolled, clear before), so the plate's fill and
@@ -90,7 +88,6 @@ export function Nav() {
               ليش هيك
             </Wordmark.Line>
             <Wordmark.Line lang="en">WHYLIKEDIS</Wordmark.Line>
-            <span className="sr-only">, home</span>
           </Wordmark>
         </span>
       }
