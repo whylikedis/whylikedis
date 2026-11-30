@@ -143,14 +143,14 @@
    element's box for a pointer, and `background-clip: padding-box` keeps the chip's fill where it
    was; the negative margin takes the border's room back, so the text does not move. (An
    `::after` that reached past the box was never hit: the browser does not test it on an inline
-   button.) The chips are 18px tall, the breadcrumb link 23px. */
+   button.) The chips are 18px tall, the breadcrumb link 23px, and the text links marked data-tap (a
+   "source" beside a quote, "See sessions") 22 to 24px. */
 [data-slot='citation-trigger'],
-[data-slot='breadcrumb-link'] {
-  border: 0 solid transparent;
-  border-block-width: 13px;
+[data-slot='breadcrumb-link'],
+[data-tap] {
+  border: 13px solid transparent;
   border-inline-width: 6px;
-  margin-block: -13px;
-  margin-inline: -6px;
+  margin: -13px -6px;
   background-clip: padding-box;
 }
 /* The practice talk opens with Back and Start over off. The stepper dims an off control to half
