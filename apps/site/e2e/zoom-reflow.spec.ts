@@ -14,7 +14,9 @@ for (const id of [
     await page.goto(`/answers/${id}/`);
     await settle(page);
     const over = await page.evaluate(
-      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      () =>
+        document.documentElement.scrollWidth -
+        document.documentElement.clientWidth,
     );
     expect(over).toBeLessThanOrEqual(0);
     const button = page.locator('[data-slot="interest-signal-button"]');

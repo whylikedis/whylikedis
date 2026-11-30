@@ -158,7 +158,7 @@ function InterestSignal({
         aria-describedby={topic ? topicId : undefined}
         disabled={disabled}
         onClick={toggle}
-        className="h-auto min-h-control max-w-full whitespace-normal rounded-full"
+        className="rounded-full"
       >
         <span ref={iconRef} data-slot="interest-signal-icon" aria-hidden="true" className="inline-flex">
           <Icon className="size-4" />
