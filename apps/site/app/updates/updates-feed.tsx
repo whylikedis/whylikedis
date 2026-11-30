@@ -54,10 +54,15 @@ export function UpdatesFeed({ updates }: { updates: Update[] }) {
         empty:
           'Nothing new yet. New answers appear here once a second reader has checked them.',
       }}
-      renderLink={({ href, children, ...rest }) => (
+      renderLink={({ href, children, className, ...rest }) => (
         <Link
           href={href}
           {...rest}
+          // The claim is a line of text 18px tall: data-tap gives it the 44px hit area the other
+          // text links have (whylikedis-theme.css). `relative` lifts it above the description
+          // that follows, which would otherwise take the touches on its lower half.
+          data-tap
+          className={`${className ?? ''} relative`}
           onClick={() => {
             const u = updates.find((x) => x.href === href);
             if (u)
