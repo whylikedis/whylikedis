@@ -3,29 +3,24 @@
 import * as React from 'react';
 import { Accordion } from '@/components/ui/accordion';
 
+type Props = Omit<
+  React.ComponentProps<typeof Accordion>,
+  'value' | 'onValueChange'
+>;
 type Open = NonNullable<React.ComponentProps<typeof Accordion>['value']>;
 
 /**
- * The facts of an answer. A fact's address, #fact-<n>, opens that fact, on a fresh visit, a
- * refresh, or a click on a link to it; the browser scrolls to it as for any anchor.
+ * The answer's facts, with the one the address names open: /answers/<id>/#fact-2 opens fact 2,
+ * also after a refresh.
  */
-export function FactsAccordion(
-  props: Omit<
-    React.ComponentProps<typeof Accordion>,
-    'value' | 'onValueChange'
-  >,
-) {
+// ponytail: read on load only; listen to hashchange once a link on the page points at a fact.
+export function FactsAccordion(props: Props) {
   const [open, setOpen] = React.useState<Open>([]);
   React.useEffect(() => {
-    const show = () => {
-      const id = decodeURIComponent(window.location.hash.slice(1));
-      if (!/^fact-\d+$/.test(id)) return;
-      setOpen((o) => (o.includes(id) ? o : [...o, id]));
-      document.getElementById(id)?.scrollIntoView();
-    };
-    show();
-    window.addEventListener('hashchange', show);
-    return () => window.removeEventListener('hashchange', show);
+    const id = location.hash.slice(1);
+    if (!/^fact-\d+$/.test(id)) return;
+    setOpen([id]);
+    document.getElementById(id)?.scrollIntoView();
   }, []);
   return <Accordion multiple {...props} value={open} onValueChange={setOpen} />;
 }
