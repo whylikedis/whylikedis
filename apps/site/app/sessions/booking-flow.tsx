@@ -79,6 +79,12 @@ export function BookingFlow({ topics }: { topics: string[] }) {
   const [sent, setSent] = React.useState(false);
   const [sending, setSending] = React.useState(false);
   const [failed, setFailed] = React.useState(false);
+  // Sending replaces the form, and the button that had focus goes with it: the confirmation takes
+  // focus so the keyboard does not restart from the top of the page and a screen reader reads it.
+  const sentRef = React.useRef<HTMLDivElement>(null);
+  React.useEffect(() => {
+    if (sent) sentRef.current?.focus();
+  }, [sent]);
 
   // Started, sent, or left half-way: counted for the booking funnel, never what was typed.
   const intent = useFormIntent({ name: 'session_request' });
@@ -124,19 +130,26 @@ export function BookingFlow({ topics }: { topics: string[] }) {
 
   if (sent)
     return (
-      <Callout
-        tone="info"
-        title={AUTH_ENABLED ? 'Request sent' : 'Your request is ready'}
+      <div
+        ref={sentRef}
+        tabIndex={-1}
+        data-slot="booking-sent"
+        className="outline-none"
       >
-        <Cluster gap="sm">
-          <CelebrateCheck label="Done" tone="success" />
-          <Typography>
-            {AUTH_ENABLED
-              ? 'Thank you. We will write to you to confirm the time.'
-              : 'Bookings open soon, so nothing was sent yet. Thank you for trying it.'}
-          </Typography>
-        </Cluster>
-      </Callout>
+        <Callout
+          tone="info"
+          title={AUTH_ENABLED ? 'Request sent' : 'Your request is ready'}
+        >
+          <Cluster gap="sm">
+            <CelebrateCheck label="Done" tone="success" />
+            <Typography>
+              {AUTH_ENABLED
+                ? 'Thank you. We will write to you to confirm the time.'
+                : 'Bookings open soon, so nothing was sent yet. Thank you for trying it.'}
+            </Typography>
+          </Cluster>
+        </Callout>
+      </div>
     );
 
   return (
