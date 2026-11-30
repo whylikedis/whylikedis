@@ -22,7 +22,7 @@ and CI render the same pixels.
 | `journeys.spec.ts`          | Daily question, practice round, booking a session, signing in and the account page, and what analytics heard                                                                          |
 | `states.spec.ts`            | Storage off, offline, a slow or failing back end, long words, keyboard only, no JavaScript, an address that leads nowhere                                                             |
 | `booking-320.spec.ts`       | The booking steps at 320px: no sideways scroll, nothing past the edge, calendar days and Change buttons 44px tall                                                                     |
-| `facts-tap-targets.spec.ts` | The facts page at 320px and 768px: each era jump pill and each source link in a citation list has a 44px hit area of its own                                                          |
+| `facts-tap-targets.spec.ts` | The facts page at 320px and 768px: each era jump pill, source link and "Open the answer page" link has a 44px hit area of its own                                                     |
 | `rooms.spec.ts`             | Live rooms: a host and phones over a fake Realtime that drops, delays, repeats and reorders; late joiners, a host reload, thirty players, keyboard only, live regions, reduced motion |
 | `room-rules.spec.ts`        | The rules of a room without a browser: who may join and when, repeats, late and out-of-order messages, thirty players                                                                 |
 | `deep-links.spec.ts`        | A fact's address, `/answers/<id>/#fact-<n>`, opens that fact on a fresh visit and after a refresh                                                                                     |

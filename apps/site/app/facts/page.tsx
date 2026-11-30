@@ -192,10 +192,11 @@ function CardView({ c }: { c: Card }) {
         <Cluster justify="between" align="center" gap="xs">
           {c.status === 'verified' && (
             // Styled as a link in running text: the button's link variant carries button padding,
-            // which set it in from the card's edge.
+            // which set it in from the card's edge. data-tap gives it a 44px hit area (it was 32px).
             <Link
               href={`/answers/${c.id}/`}
-              className="text-primary focus-visible:ring-ring inline-block rounded-sm py-1 font-medium underline decoration-from-font underline-offset-4 hover:opacity-90 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+              data-tap="box"
+              className="text-primary focus-visible:ring-ring rounded-sm font-medium underline decoration-from-font underline-offset-4 hover:opacity-90 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
             >
               Open the answer page
             </Link>
