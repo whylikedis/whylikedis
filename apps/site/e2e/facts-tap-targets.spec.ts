@@ -46,6 +46,19 @@ for (const width of [320, 768]) {
       expect(pills.filter((p) => p.missed.length)).toEqual([]);
     });
 
+    test('"Open the answer page" links have a 44px hit area', async ({
+      page,
+    }) => {
+      await page.goto('/facts/');
+      await settle(page);
+      const links = await probe(
+        page,
+        '[data-slot="claim-card"] a[href^="/answers/"]',
+      );
+      expect(links.length).toBeGreaterThanOrEqual(1);
+      expect(links.filter((l) => l.missed.length)).toEqual([]);
+    });
+
     test('source links in the citation lists have a 44px hit area', async ({
       page,
     }) => {
