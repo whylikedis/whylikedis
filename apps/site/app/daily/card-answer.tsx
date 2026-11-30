@@ -25,6 +25,7 @@ export function CardAnswer({ card }: { card: DailyCard }) {
       {card.verified ? (
         <Link
           href={`/answers/${card.id}/`}
+          data-tap=""
           className="text-primary text-sm font-medium underline underline-offset-4"
         >
           The full answer and every quote

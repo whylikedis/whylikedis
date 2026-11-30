@@ -199,6 +199,8 @@ export default async function Answer(props: Props) {
                                 href={safe(h.url)}
                                 rel="noopener noreferrer"
                                 data-intent="answer_source"
+                                data-tap=""
+                                aria-label={`Source for ${h.who}`}
                               >
                                 source
                               </a>

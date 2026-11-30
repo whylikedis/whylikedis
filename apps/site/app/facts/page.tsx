@@ -126,7 +126,12 @@ function CardView({ c }: { c: Card }) {
             {c.heard.map((h, i) => (
               <li key={i}>
                 {h.who}:{' '}
-                <a href={safe(h.url)} rel="noopener noreferrer">
+                <a
+                  href={safe(h.url)}
+                  rel="noopener noreferrer"
+                  data-tap=""
+                  aria-label={`Source for ${h.who}`}
+                >
                   source
                 </a>
                 <blockquote>{h.quote}</blockquote>
