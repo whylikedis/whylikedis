@@ -153,6 +153,13 @@
   margin-inline: -6px;
   background-clip: padding-box;
 }
+/* The practice talk opens with Back and Start over off. The stepper dims an off control to half
+   strength (2.35 to 1 on the card), which a parent reads as a smudge, and axe skips disabled
+   controls so nothing said so. They stay at full strength in the muted text colour; the
+   stepper already ignores clicks on them. */
+[data-slot='dialogue-stepper-controls'] button:disabled {
+  opacity: 1;
+}
 /* Sign in and Copy link are 40px tall buttons: the same 44px as every other control. */
 [data-slot='join-code-copy'],
 [data-slot='topbar'] a[href*='sign-in'] {
