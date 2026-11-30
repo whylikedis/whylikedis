@@ -25,3 +25,5 @@ packages/games/src/interlace/
 apps/mobile/content/
 apps/mobile/dist/
 apps/mobile/.expo/
+# hookset vendors these byte-for-byte; `hookset check` fails on drift, so prettier leaves them alone.
+.claude/hooks/
