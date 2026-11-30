@@ -172,6 +172,13 @@
 [data-slot='tag-list'] [data-slot='tag']::after {
   min-height: 44px;
 }
+/* Forced colours paint a transparent border in a system colour, which would draw the pad as a box
+   round each text link. Canvas is the page's own colour there, so the pad stays invisible. */
+@media (forced-colors: active) {
+  [data-tap] {
+    border-color: Canvas;
+  }
+}
 /* The practice talk opens with Back and Start over off. The stepper dims an off control to half
    strength (2.35 to 1 on the card), which a parent reads as a smudge, and axe skips disabled
    controls so nothing said so. They stay at full strength in the muted text colour; the
