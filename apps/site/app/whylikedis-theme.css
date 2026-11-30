@@ -158,3 +158,17 @@
 [data-slot='topbar'] a[href*='sign-in'] {
   min-height: 44px;
 }
+/* On a 375px phone the bar (mark, reading button, Sign in, Menu) is 13px wider than the page, so
+   the buttons wrapped onto a second row and the bar grew from 90px to 142px on every page. A
+   tighter Sign in (still 44px tall) lets them share the mark's row. The account menu reserves
+   the button's width with an invisible twin (the room), so both get the same padding. */
+@media (max-width: 24rem) {
+  [data-slot='topbar'] a[href*='sign-in'],
+  [data-slot='topbar'] [data-slot='account-menu-room'] {
+    padding-inline: 0.375rem;
+  }
+  /* The room's own floor (72px by default) is wider than the tighter button. */
+  [data-slot='topbar'] [data-slot='account-menu'] {
+    --account-menu-room: 0px;
+  }
+}
