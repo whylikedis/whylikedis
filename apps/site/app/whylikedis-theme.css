@@ -153,6 +153,17 @@
   margin-inline: -6px;
   background-clip: padding-box;
 }
+/* The booking form at 320px. Seven calendar columns share 288px, so a day is 37px wide and was
+   37px tall (square). Keeping the width, the height is the 44px a thumb needs; the summary's
+   Change buttons were 40px tall and 54px wide. The vendored calendar and form stay as shipped. */
+[data-slot='calendar-day'] {
+  aspect-ratio: auto;
+  height: 44px;
+}
+[data-slot='multi-step-form-summary'] button {
+  min-height: 44px;
+  min-width: 44px;
+}
 /* The practice talk opens with Back and Start over off. The stepper dims an off control to half
    strength (2.35 to 1 on the card), which a parent reads as a smudge, and axe skips disabled
    controls so nothing said so. They stay at full strength in the muted text colour; the
