@@ -51,7 +51,7 @@ export function MoreOnThis({
       pressed={pressed}
       onPressedChange={change}
       // The button's label may wrap, so it fits a phone at 200% zoom (195px).
-      className="[&_button]:h-auto [&_button]:max-w-full [&_button]:whitespace-normal"
+      className="[&_button]:h-auto [&_button]:min-h-control [&_button]:max-w-full [&_button]:whitespace-normal"
     />
   );
 }
