@@ -2,11 +2,12 @@
 // endpoint with no SDK, no cookie and nothing kept in the browser for analytics: each page load
 // gets a random id held in memory only, and PostHog is told not to build a person profile. The
 // project drops IP addresses. A return visit is known only from the game's own history on the
-// device, sent as a count of days, never as an identifier.
+// device, sent as a count of days, never as an identifier. A browser driven by a script sends nothing.
 //
 // Off unless NEXT_PUBLIC_POSTHOG_KEY is set (a public project key, set on Vercel, never in this
 // repository), so a local build and a preview without the key send nothing.
 
+import { eventPage, isAutomated } from '@/lib/analytics-model';
 import { reportError } from '@/lib/error-report-core';
 
 const KEY = process.env.NEXT_PUBLIC_POSTHOG_KEY;
@@ -72,8 +73,10 @@ const anonId = () =>
 export function capture<E extends keyof AnalyticsEvents>(
   event: E,
   properties: AnalyticsEvents[E],
+  // The page the event belongs to, when it is not the one in the address bar (a page leave).
+  page?: string,
 ): void {
-  if (!KEY || typeof window === 'undefined') return;
+  if (!KEY || typeof window === 'undefined' || isAutomated(navigator)) return;
   const body = JSON.stringify({
     api_key: KEY,
     event,
@@ -83,8 +86,7 @@ export function capture<E extends keyof AnalyticsEvents>(
       $process_person_profile: false,
       // Preview builds send too, so their test taps can be filtered out of real readers'.
       site_env: process.env.NEXT_PUBLIC_VERCEL_ENV ?? 'local',
-      $current_url: window.location.origin + window.location.pathname,
-      $pathname: window.location.pathname,
+      ...eventPage(window.location, page),
     },
   });
   const url = `${HOST}/i/v0/e/`;

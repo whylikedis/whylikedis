@@ -14,10 +14,12 @@ export function toAnalytics(event: IntentEvent): void {
     case 'page_view':
       return capture('$pageview', {});
     case 'page_leave':
-      return capture('$pageleave', {
-        visible_ms: event.visibleMs,
-        scroll_depth: event.depth,
-      });
+      // Sent after a client-side navigation has changed the address, so it names its own page.
+      return capture(
+        '$pageleave',
+        { visible_ms: event.visibleMs, scroll_depth: event.depth },
+        event.name,
+      );
     case 'activate':
       return capture('intent_activate', {
         intent: event.name,
