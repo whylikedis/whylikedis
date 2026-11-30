@@ -23,13 +23,17 @@ export function CardAnswer({ card }: { card: DailyCard }) {
         </Typography>
       ) : null}
       {card.verified ? (
-        <Link
-          href={`/answers/${card.id}/`}
-          data-tap=""
-          className="text-primary text-sm font-medium underline underline-offset-4"
-        >
-          The full answer and every quote
-        </Link>
+        // The link's invisible 13px tap pad and the pad of "See sessions" below it need 26px
+        // between their lines; the stack's gap is not enough once that line fits on one row.
+        <div className="pb-3">
+          <Link
+            href={`/answers/${card.id}/`}
+            data-tap=""
+            className="text-primary text-sm font-medium underline underline-offset-4"
+          >
+            The full answer and every quote
+          </Link>
+        </div>
       ) : null}
       <TalkItThrough where="daily_answer" />
     </Stack>
