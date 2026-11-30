@@ -160,9 +160,12 @@
 [data-slot='dialogue-stepper-controls'] button:disabled {
   opacity: 1;
 }
-/* Sign in and Copy link are 40px tall buttons: the same 44px as every other control. */
+/* Sign in, Copy link, a calendar day (37px square at 320px) and the booking summary's Change are
+   under 44px tall: the same 44px as every other control. */
 [data-slot='join-code-copy'],
-[data-slot='topbar'] a[href*='sign-in'] {
+[data-slot='topbar'] a[href*='sign-in'],
+[data-slot='calendar-day'],
+[data-slot='multi-step-form-summary'] button {
   min-height: 44px;
 }
 /* On a 375px phone the bar (mark, reading button, Sign in, Menu) is 13px wider than the page, so
