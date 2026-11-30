@@ -3,6 +3,7 @@ import { type ReactNode, ViewTransition } from 'react';
 import { PREVIEW } from './data';
 import { Banner } from '@/components/ui/patterns/banner';
 import { SkipLink } from '@/components/ui/skip-link';
+import { PREVIEW_BANNER, SITE_BANNER } from '@/lib/site-banner';
 import { THEME_SCRIPT } from '@/lib/theme-script';
 import { IntentBridge } from './intent-bridge';
 import { Nav } from './nav';
@@ -56,9 +57,7 @@ export default function Layout({ children }: { children: ReactNode }) {
       <body className="bg-background text-foreground font-body flex min-h-dvh flex-col">
         <SkipLink />
         <Banner tone="muted" label="Site status">
-          {PREVIEW
-            ? 'Local preview: drafts are shown, and nothing here is approved or public.'
-            : 'This site is still being written. Answers still being checked are not ready to teach from yet.'}
+          {PREVIEW ? PREVIEW_BANNER : SITE_BANNER}
         </Banner>
         {/* Anonymous intent analytics for everything below: page views and leaves, rage clicks,
             and clicks on anything marked `data-intent`. Sends nothing unless analytics is on. */}
