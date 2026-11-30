@@ -190,6 +190,7 @@ function PracticeSection() {
               align="start"
               eyebrow="Practice the talk"
               title="A real answer, line by line, with the source under every sentence"
+              id="practice-the-talk"
               tagline={
                 <>
                   Nothing here is written for the home page. It is one of our
@@ -252,6 +253,7 @@ function CheckIt() {
           align="start"
           eyebrow="Heard it? Check it."
           title="What they heard, and what the record shows"
+          id="heard-it"
           tagline="Each claim in the words of someone who makes it. Turn a card over to see the first lines of our answer, with the source for each."
         />
       </Reveal>
@@ -345,6 +347,7 @@ function Browse() {
           align="start"
           eyebrow="The record"
           title="Browse by topic"
+          id="topics"
           tagline="Every question we are working on, filed by topic, each with its sources."
         />
       </Reveal>
@@ -409,6 +412,7 @@ function HowItWorks() {
           align="start"
           eyebrow="How it works"
           title="From what they heard to what you say"
+          id="how-it-works"
         />
       </Reveal>
       {c && first ? (
@@ -518,6 +522,7 @@ function Workshop() {
             align="start"
             spacing="none"
             eyebrow="Sessions"
+            id="sessions"
             title={SESSIONS_TITLE}
             tagline={SESSIONS_DESCRIPTION}
           />

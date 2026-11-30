@@ -118,7 +118,7 @@ export default function HowWeCheck() {
                         <Typography variant="ui-sm" tone="primary">
                           Step {i + 1}
                         </Typography>
-                        <Typography as="h2" variant="h4">
+                        <Typography as="h2" variant="h4" id={`step-${i + 1}`}>
                           {s.title}
                         </Typography>
                         <Typography tone="muted">{s.body}</Typography>
@@ -174,7 +174,7 @@ export default function HowWeCheck() {
       <Section container="wide" spacing="comfortable" divider="top">
         <div className="max-w-3xl">
           <Stack gap="md">
-            <Typography as="h2" variant="h3">
+            <Typography as="h2" variant="h3" id="every-detail">
               Want every detail?
             </Typography>
             <Typography tone="muted">

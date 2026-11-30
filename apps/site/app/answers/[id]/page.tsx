@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { TalkItThrough } from '../../talk-it-through';
+import { FactsAccordion } from './facts-accordion';
 import { pageMeta } from '@/lib/share-image';
 import { SeenMarker } from '../../seen-marker';
 import { shareOf } from '../../share-cards';
@@ -13,7 +14,6 @@ import {
 } from '@/components/ui/breadcrumb';
 import { ViewTransition } from 'react';
 import {
-  Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
@@ -130,7 +130,7 @@ export default async function Answer(props: Props) {
               <Card>
                 <CardHeader>
                   <CardTitle>
-                    <Typography as="h2" variant="h3">
+                    <Typography as="h2" variant="h3" id="say-it-straight">
                       Say it straight
                     </Typography>
                   </CardTitle>
@@ -179,7 +179,7 @@ export default async function Answer(props: Props) {
               <Card>
                 <CardHeader>
                   <CardTitle>
-                    <Typography as="h2" variant="h4">
+                    <Typography as="h2" variant="h4" id="in-their-own-words">
                       In their own words
                     </Typography>
                   </CardTitle>
@@ -214,7 +214,7 @@ export default async function Answer(props: Props) {
               <Card>
                 <CardHeader>
                   <CardTitle>
-                    <Typography as="h2" variant="h4">
+                    <Typography as="h2" variant="h4" id="not-saying">
                       What we’re not saying
                     </Typography>
                   </CardTitle>
@@ -238,7 +238,7 @@ export default async function Answer(props: Props) {
             <GridItem span={12} lgSpan={5}>
               <Stack gap="md">
                 <Stack gap="xs">
-                  <Typography as="h2" variant="h2">
+                  <Typography as="h2" variant="h2" id="record">
                     The record, in order
                   </Typography>
                   <Typography variant="long" tone="muted">
@@ -272,10 +272,10 @@ export default async function Answer(props: Props) {
               </Stack>
             </GridItem>
           )}
-          <GridItem span={12} lgSpan={dated.length > 0 ? 7 : 12} id="facts">
+          <GridItem span={12} lgSpan={dated.length > 0 ? 7 : 12}>
             <Stack gap="md">
               <Stack gap="xs">
-                <Typography as="h2" variant="h2">
+                <Typography as="h2" variant="h2" id="facts">
                   Every fact, and where it comes from
                 </Typography>
                 <Typography variant="long" tone="muted">
@@ -283,9 +283,13 @@ export default async function Answer(props: Props) {
                   link to the page.
                 </Typography>
               </Stack>
-              <Accordion multiple>
+              <FactsAccordion>
                 {c.facts.map((f, i) => (
-                  <AccordionItem value={`fact-${i}`} key={i}>
+                  <AccordionItem
+                    value={`fact-${i + 1}`}
+                    id={`fact-${i + 1}`}
+                    key={i}
+                  >
                     <AccordionTrigger>
                       {i + 1}. {f.text}
                     </AccordionTrigger>
@@ -315,7 +319,7 @@ export default async function Answer(props: Props) {
                     </AccordionContent>
                   </AccordionItem>
                 ))}
-              </Accordion>
+              </FactsAccordion>
             </Stack>
           </GridItem>
         </Grid>
@@ -323,7 +327,7 @@ export default async function Answer(props: Props) {
 
       <Section container="wide" spacing="tight" divider="top">
         <Stack gap="sm">
-          <Typography as="h2" variant="h3">
+          <Typography as="h2" variant="h3" id="more-on-this">
             Want more on this?
           </Typography>
           <Typography variant="long" tone="muted">
@@ -335,7 +339,7 @@ export default async function Answer(props: Props) {
 
       <Section container="wide" spacing="tight" divider="top">
         <Stack gap="sm">
-          <Typography as="h2" variant="h3">
+          <Typography as="h2" variant="h3" id="ask-next">
             They might ask next
           </Typography>
           <Dialogue.Suggestions>
