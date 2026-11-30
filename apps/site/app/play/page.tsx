@@ -31,7 +31,7 @@ export default function Play() {
           </Typography>
         </Stack>
         <Stack gap="sm">
-          <Typography as="h2" variant="h3">
+          <Typography as="h2" variant="h3" id="how-it-works">
             How it works
           </Typography>
           <ol className="text-long grid list-decimal gap-2 ps-6">
@@ -50,7 +50,7 @@ export default function Play() {
           </Button>
         </Cluster>
         <Stack gap="sm">
-          <Typography as="h2" variant="h3">
+          <Typography as="h2" variant="h3" id="joining">
             Joining a game?
           </Typography>
           <CodeForm bad={false} />
