@@ -38,7 +38,7 @@ const Sources = ({ list }: { list: Source[] }) => (
   <ul>
     {list.map((s, i) => (
       <li key={i}>
-        <a href={safe(s.url)} rel="noopener noreferrer">
+        <a href={safe(s.url)} rel="noopener noreferrer" data-tap="box">
           {s.publisher}
         </a>{' '}
         ({s.kind}

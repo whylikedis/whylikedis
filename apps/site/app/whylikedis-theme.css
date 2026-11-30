@@ -153,6 +153,25 @@
   margin: -13px -6px;
   background-clip: padding-box;
 }
+/* A link that wraps onto a second line loses the pad below its last line: the browser does not
+   hit-test the border of a split inline box there. The citation links are one box instead. The
+   border and the negative margin cancel, so the lines sit where they did. Positioned, it also
+   wins the touch over the "(secondary, AFP copy)" that wraps onto the line below it. */
+[data-tap='box'] {
+  display: inline-block;
+  position: relative;
+}
+/* The era jump pills are 22px chips whose invisible pad (24px by default) overlapped the row
+   below, so the lower pill won the touch. Each pill gets its own 44px row: the list item is 44px
+   tall with the chip centred and the pad is 44px, so the pads of two rows never overlap. */
+[data-slot='tag-list'] > li {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+[data-slot='tag-list'] [data-slot='tag']::after {
+  min-height: 44px;
+}
 /* The practice talk opens with Back and Start over off. The stepper dims an off control to half
    strength (2.35 to 1 on the card), which a parent reads as a smudge, and axe skips disabled
    controls so nothing said so. They stay at full strength in the muted text colour; the
