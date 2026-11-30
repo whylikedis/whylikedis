@@ -259,6 +259,7 @@ export default async function Answer(props: Props) {
                             href={safe(source.url)}
                             rel="noopener noreferrer"
                             data-intent="answer_source"
+                            data-tap=""
                           >
                             {source.publisher}
                           </a>
