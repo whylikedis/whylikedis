@@ -90,8 +90,7 @@
 /* On paper the header's links and its menu and reading-settings buttons cannot be used, and a
    printed answer showed them as "Menu" and "T" beside the wordmark. Keep the wordmark. */
 @media print {
-  header[data-slot='topbar'] nav,
-  header[data-slot='topbar'] button {
+  [data-slot='topbar'] :is(nav, button) {
     display: none;
   }
 }
