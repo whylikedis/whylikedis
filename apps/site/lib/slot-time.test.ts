@@ -12,7 +12,10 @@ test('slotLabel gives the period and the zone', () => {
 });
 
 test('the booking flow formats every slot through slotLabel', () => {
-  const src = readFileSync(new URL('../app/sessions/booking-flow.tsx', import.meta.url), 'utf8');
+  const src = readFileSync(
+    new URL('../app/sessions/booking-flow.tsx', import.meta.url),
+    'utf8',
+  );
   assert.ok(src.includes('slotLabel('), 'booking-flow must use slotLabel');
   assert.ok(!/\$\{time\} ET/.test(src), 'no hand-built "<time> ET" string');
 });
