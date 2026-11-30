@@ -87,7 +87,9 @@ for (const width of [320, 768]) {
 // Forced colours (Windows High Contrast, and what the nightly's "more contrast" run applies in
 // Firefox) paint a transparent border in a system colour. The 13px pad that makes a text link
 // tall enough to tap must stay invisible there, or each "source" link grows a box.
-test('forced colours: the tap pad on a text link is not painted', async ({ page }) => {
+test('forced colours: the tap pad on a text link is not painted', async ({
+  page,
+}) => {
   await page.emulateMedia({ forcedColors: 'active' });
   await page.goto(ANSWER);
   await settle(page);
