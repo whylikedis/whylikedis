@@ -25,6 +25,7 @@ and CI render the same pixels.
 | `facts-tap-targets.spec.ts` | The facts page at 320px and 768px: each era jump pill, source link and "Open the answer page" link has a 44px hit area of its own                                                     |
 | `rooms.spec.ts`             | Live rooms: a host and phones over a fake Realtime that drops, delays, repeats and reorders; late joiners, a host reload, thirty players, keyboard only, live regions, reduced motion |
 | `room-rules.spec.ts`        | The rules of a room without a browser: who may join and when, repeats, late and out-of-order messages, thirty players                                                                 |
+| `updates-tap.spec.ts`       | The updates list at 320, 390 and 768px: each answer link has a 44px hit area of its own                                                                                               |
 | `deep-links.spec.ts`        | A fact's address, `/answers/<id>/#fact-<n>`, opens that fact on a fresh visit and after a refresh                                                                                     |
 | `settles.spec.ts`           | A ready page does not change between screenshots on a slow CPU (what the nightly check needs), and a flip card stays flat with reduced motion                                         |
 | `visual.spec.ts`            | Every page at 390, 820 and 1440 pixels, light and dark, against `baselines/`                                                                                                          |
