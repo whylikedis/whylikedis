@@ -206,6 +206,12 @@ function DialogueStepper({
     (firstChoice ?? backRef.current)?.focus();
   }, [path, mode]);
 
+  // Showing every step pushes the controls down; keep the one the reader is on in view.
+  React.useEffect(() => {
+    const active = document.activeElement;
+    if (active && rootRef.current?.contains(active)) active.scrollIntoView({ block: 'nearest' });
+  }, [mode]);
+
   React.useEffect(() => {
     // A DialogueChoices child of a server component cannot be recognised,
     // so it lands in the step's list of turns.
@@ -247,7 +253,11 @@ function DialogueStepper({
             type="button"
             className={control}
             disabled={mode !== 'step' || path.length < 2}
-            onClick={() => setPath((current) => current.slice(0, -1))}
+            onClick={() => {
+              // Back turns itself off on the first step: hand focus to that step's choice.
+              if (path.length === 2) pendingFocus.current = start;
+              setPath((current) => current.slice(0, -1));
+            }}
           >
             {labels.back}
           </button>
@@ -264,6 +274,7 @@ function DialogueStepper({
             className={control}
             disabled={mode === 'step' && path.length < 2}
             onClick={() => {
+              pendingFocus.current = start;
               setMode('step');
               setPath([start]);
             }}
