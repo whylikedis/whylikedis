@@ -94,3 +94,13 @@
     display: none;
   }
 }
+
+/* A source chip is capped at the width of its line. In a 182px list at 320px, "International Court
+   of Justice +2" hit that cap and the ellipsis took the "+2". The label wraps there instead, so the
+   count always shows (answer-parts.ts keeps the name itself short). */
+[data-slot='citation-chip-label'] {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+  line-height: 1.25;
+}
