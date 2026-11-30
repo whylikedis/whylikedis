@@ -53,6 +53,10 @@ test.describe('structure', () => {
       const skip = page.locator(':focus');
       await expect(skip).toHaveAttribute('href', '#main');
       await expect(skip).toBeVisible();
+      // Following it puts focus on the content itself, not just the scroll position: with focus
+      // left on <body>, a screen reader stays in the header and Safari's next Tab starts there.
+      await page.keyboard.press('Enter');
+      await expect(page.locator('main#main')).toBeFocused();
     });
   }
 });

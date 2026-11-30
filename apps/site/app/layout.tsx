@@ -65,7 +65,7 @@ export default function Layout({ children }: { children: ReactNode }) {
           <Nav />
           {/* Each page sets its own sections, so a page can open with a full-width brand band. Moving
             between pages crossfades, and a claim morphs into the heading of its answer page. */}
-          <main id="main" className="flex-1">
+          <main id="main" tabIndex={-1} className="flex-1 outline-none">
             <ViewTransition>{children}</ViewTransition>
           </main>
           <SiteFooter />
