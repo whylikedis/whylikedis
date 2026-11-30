@@ -209,7 +209,7 @@ function DialogueStepper({
   // Showing every step pushes the controls down; keep the one the reader is on in view.
   React.useEffect(() => {
     const active = document.activeElement;
-    if (active && rootRef.current?.contains(active)) active.scrollIntoView({ block: 'nearest' });
+    if (active && rootRef.current?.contains(active)) active.scrollIntoView?.({ block: 'nearest' });
   }, [mode]);
 
   React.useEffect(() => {
@@ -274,6 +274,7 @@ function DialogueStepper({
             className={control}
             disabled={mode === 'step' && path.length < 2}
             onClick={() => {
+              // Start over turns itself off: hand focus to the first step's choice.
               pendingFocus.current = start;
               setMode('step');
               setPath([start]);
