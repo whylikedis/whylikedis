@@ -174,7 +174,7 @@ export function BookingFlow({ topics }: { topics: string[] }) {
             ))}
           </RadioGroup>
           <Field name="topic">
-            <FieldLabel>
+            <FieldLabel className="mb-1.5 leading-snug">
               What would you like to talk about? (optional)
             </FieldLabel>
             <FieldControl
