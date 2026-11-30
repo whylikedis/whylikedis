@@ -86,3 +86,11 @@
     transform-style: flat;
   }
 }
+
+/* On paper the header's links and its menu and reading-settings buttons cannot be used, and a
+   printed answer showed them as "Menu" and "T" beside the wordmark. Keep the wordmark. */
+@media print {
+  [data-slot='topbar'] :is(nav, button) {
+    display: none;
+  }
+}
