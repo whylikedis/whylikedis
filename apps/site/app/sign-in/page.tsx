@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { Section } from '@/components/ui/section';
 import { Typography } from '@/components/ui/typography';
+import { AUTH_ENABLED } from '@/lib/supabase/config';
+import { signInLead } from '@/lib/sign-in-lead';
 import { SignInPanel } from './sign-in-panel';
 
 export const metadata: Metadata = {
@@ -17,9 +19,11 @@ export default function SignIn() {
           <Typography as="h1" variant="h2">
             Sign in
           </Typography>
-          <Typography variant="body" tone="muted" className="mt-2">
-            New here? The same buttons make your account.
-          </Typography>
+          {signInLead(AUTH_ENABLED) ? (
+            <Typography variant="body" tone="muted" className="mt-2">
+              {signInLead(AUTH_ENABLED)}
+            </Typography>
+          ) : null}
         </div>
         {/* The panel reads ?next= and ?error= from the address, so it renders on the client. */}
         <Suspense>
