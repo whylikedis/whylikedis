@@ -229,6 +229,19 @@ test.describe('sessions', () => {
     ]);
   });
 
+  test('sending the request moves focus to the confirmation, not to the top of the page', async ({
+    page,
+  }) => {
+    await fillRequest(page);
+    const send = page.getByRole('button', { name: 'Request the session' });
+    await send.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.getByText('Request sent')).toBeVisible();
+    // The form is gone with the button that had focus; without a new home the keyboard starts over
+    // from <body>, and a screen reader reads nothing of the result.
+    await expect(page.locator('[data-slot="booking-sent"]')).toBeFocused();
+  });
+
   test('a request that fails says so, keeps everything, and can be sent again', async ({
     page,
     backend,
