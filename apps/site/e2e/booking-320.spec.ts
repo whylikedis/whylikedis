@@ -83,3 +83,32 @@ test('booking at 320px: no sideways scroll, and day and Change buttons are 44px 
   ).toEqual([]);
   expect(steps).toHaveLength(5);
 });
+
+test('a form label that wraps at 320px keeps its lines apart and clear of its input', async ({
+  page,
+}) => {
+  await page.goto('/sessions/');
+  await settle(page);
+  const label = page.locator('[data-slot="field-label"]').first();
+  const m = await label.evaluate((el) => {
+    const cs = getComputedStyle(el);
+    const input = el.parentElement!.querySelector('input')!;
+    return {
+      lines: Math.round(
+        el.getBoundingClientRect().height / parseFloat(cs.lineHeight),
+      ),
+      ratio: parseFloat(cs.lineHeight) / parseFloat(cs.fontSize),
+      gap:
+        input.getBoundingClientRect().top - el.getBoundingClientRect().bottom,
+    };
+  });
+  expect(
+    m.lines,
+    'the label wraps here, so the check is meaningful',
+  ).toBeGreaterThan(1);
+  expect(
+    m.ratio,
+    'line height at least 1.25 x the font size',
+  ).toBeGreaterThanOrEqual(1.25);
+  expect(m.gap, 'space between label and input').toBeGreaterThanOrEqual(4);
+});
