@@ -8,7 +8,8 @@
     python3 tools/factcheck.py render       write FACTS.md, the readable view of every card
     python3 tools/factcheck.py selftest     prove the gate fails on a bad card
 """
-import hashlib, html, json, os, re, shutil, subprocess, sys, urllib.request
+import functools, hashlib, html, json, os, re, shutil, subprocess, sys, urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from urllib.parse import urlparse
 
@@ -94,6 +95,7 @@ def key(url, quote):
 WAYBACK = "https://web.archive.org/web/"
 
 
+@functools.lru_cache(maxsize=None)  # a page cited by many quotes is fetched once per run
 def read(url, archive=""):
     """Try the page, then its archived copy. Many publishers refuse scripts; the archive also keeps the
     page as it was on the day we quoted it."""
@@ -221,6 +223,12 @@ def run(folder=FACTS, online=False, out=print, prefix=""):
     lock_path = os.path.join(folder, "verified.lock.json")
     lock, mine = load_lock(lock_path), {}
     failed = n = 0
+    if online:  # fetch every distinct page concurrently up front; the loop below then reads from the cache
+        pairs = {(u, a) for name, c in cards(folder) if name.startswith(prefix) and "_broken" not in c for _, u, _, a in quoted(c)}
+        with ThreadPoolExecutor(16) as pool:
+            for i, _ in enumerate(pool.map(lambda p: read(*p), sorted(pairs)), 1):
+                if i % 50 == 0 or i == len(pairs):
+                    out(f"  fetched {i}/{len(pairs)} pages")
     for name, card in cards(folder):
         if not name.startswith(prefix):
             continue
@@ -332,6 +340,19 @@ def selftest():
         assert run(d, out=lambda *_: None) == 0
         open(os.path.join(d, "broken.json"), "w").write("{")
         assert run(d, out=lambda *_: None) == 1
+    global fetch  # a page cited by several quotes is fetched once
+    real, calls = fetch, []
+    fetch = lambda u: (calls.append(u), (200, "five words are the minimum here"))[1]
+    try:
+        read.cache_clear()
+        two = dict(good, heard=[dict(good["heard"][0], quote="five words are the minimum here")] * 2)
+        with tempfile.TemporaryDirectory() as d:
+            json.dump(two, open(os.path.join(d, "two.json"), "w"))
+            run(d, online=True, out=lambda *_: None)
+        assert sorted(calls) == sorted(set(calls)) and calls, f"a page was fetched more than once: {calls}"
+    finally:
+        fetch = real
+        read.cache_clear()
     for name, card in cards():  # the smoke-alarm test, on the real cards
         if "_broken" in card or check_card(card, name, load_lock()):
             continue
