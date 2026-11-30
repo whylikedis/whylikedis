@@ -181,7 +181,7 @@ test.describe('sessions', () => {
     await expect(summary).toContainText('A group');
     await expect(summary).toContainText('October 7 and the war');
     await expect(summary).toContainText('Wednesday, December 2, 2026');
-    await expect(summary).toContainText('13:00 ET');
+    await expect(summary).toContainText('1:00 PM ET');
     await expect(summary).toContainText('dana@example.com');
   }
 

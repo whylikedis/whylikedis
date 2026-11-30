@@ -31,6 +31,7 @@ import { Typography } from '@/components/ui/typography';
 import { supabaseLater } from '@/lib/supabase/lazy';
 import { AUTH_ENABLED } from '@/lib/supabase/config';
 import { useFormIntent } from '@/hooks/use-intent';
+import { slotLabel } from '@/lib/slot-time';
 
 // With Supabase configured, the last step saves the request (public.session_requests, insert only)
 // and the team is emailed about it. Without it, the flow is a preview that sends nothing. The times
@@ -39,7 +40,7 @@ const ZONE = 'America/New_York';
 const TIMES = ['10:00', '13:00', '17:30', '19:00', '20:30'];
 const weekend = (d: string) => weekdayOf(d) === 6; // Saturday stays closed.
 const slotsFor = (date: string | null) =>
-  date ? TIMES.map((value) => ({ value })) : [];
+  date ? TIMES.map((value) => ({ value, label: slotLabel(value) })) : [];
 
 const FOR = [
   ['family', 'My family', 'You, your kids, maybe the grandparents.'],
@@ -297,7 +298,7 @@ export function BookingFlow({ topics }: { topics: string[] }) {
             },
             { label: 'Topic', value: topic || 'Open', step: 'who-for' },
             { label: 'Day', value: dayName(date), step: 'when' },
-            { label: 'Time', value: time ? `${time} ET` : '', step: 'when' },
+            { label: 'Time', value: time ? slotLabel(time) : '', step: 'when' },
             { label: 'Name', value: who.name, step: 'details' },
             { label: 'Email', value: who.email, step: 'details' },
           ]}
