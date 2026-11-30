@@ -277,6 +277,18 @@ test.describe('messages that repeat, come late or come in the wrong order', () =
     expect(run(s, 'a', { type: 'reveal', points: {} }).seq).toBe(s.seq);
   });
 
+  test('a player who leaves mid-round is not waited for: the round completes and reveals', () => {
+    let s = inRound('a', 'b');
+    s = run(s, 'a', { type: 'answer', playerId: 'a', value: 'x', at: 5 });
+    expect(answerProgress(s)).toEqual({ answered: 1, total: 2 });
+    s = run(s, 'b', { type: 'leave', playerId: 'b' });
+    expect(answerProgress(s)).toEqual({ answered: 1, total: 1 });
+    s = run(s, HOST, { type: 'reveal', points: { a: 700 } });
+    expect(s.phase).toBe('reveal');
+    // The leaver keeps their place in the standings, at zero, and the podium lists both.
+    expect(s.players.map((p) => p.id)).toEqual(['a', 'b']);
+  });
+
   test('a removed player cannot come back with the same id, and names stay unique', () => {
     let s = join(join(room(), 'a', 'Dana'), 'b', 'Eli');
     s = run(s, HOST, { type: 'remove', playerId: 'b' });

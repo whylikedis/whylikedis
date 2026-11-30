@@ -266,6 +266,51 @@ test.describe('the host page reloads', () => {
   });
 });
 
+// --- a player leaves mid-round ----------------------------------------------------------------
+
+test.describe('a player who leaves in the middle of a round', () => {
+  test('is not waited for: the round reveals when the others are in, and the podium follows', async ({
+    page: host,
+    openPage,
+    realtime,
+  }) => {
+    const { code, phones } = await lobby(host, openPage, ['Dana', 'Eli']);
+    await startAndOpen(host);
+    await choice(phones[0]!, 0).click();
+    await expect(host.locator(STATUS)).toHaveText('1 of 2 answered');
+
+    // Eli's phone closes (a page that stays open would announce itself again): the room marks
+    // him away.
+    const id = await phones[1]!.evaluate(() =>
+      window.sessionStorage.getItem('wld.room.id'),
+    );
+    await phones[1]!.close();
+    realtime.inject(`room:${code}:up`, {
+      kind: 'intent',
+      from: id,
+      event: { type: 'leave', playerId: id },
+    });
+    // The host is not stuck on him: it counts the one who is here, and the round ends at once.
+    await expect(host.locator(STATUS)).toHaveText('1 of 1 answered');
+    await nextRoom(host, 'reveal', 5_000);
+
+    // The game still reaches the podium, with Dana on top.
+    for (;;) {
+      if (await host.getByRole('button', { name: 'Show the podium' }).count())
+        break;
+      await host.getByRole('button', { name: 'Next round' }).click();
+      await nextRoom(host, 'question');
+      await choice(phones[0]!, 0).click();
+      await nextRoom(host, 'reveal', 10_000);
+    }
+    await host.getByRole('button', { name: 'Show the podium' }).click();
+    await nextRoom(host, 'podium');
+    await expect(phones[0]!.getByRole('heading', { level: 1 })).toContainText(
+      'You finished 1st',
+    );
+  });
+});
+
 // --- the connection drops ---------------------------------------------------------------------
 
 test.describe('a dropped connection', () => {
