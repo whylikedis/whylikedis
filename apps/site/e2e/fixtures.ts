@@ -184,6 +184,13 @@ async function prepare(
     if (m.type() === 'error') consoleErrors.push(`console: ${m.text()}`);
   });
   await page.clock.install({ time: NOW });
+  // The site sends nothing for a browser a script drives (`navigator.webdriver`), so checks never
+  // count as readers. These checks play a reader, so the page sees an ordinary browser.
+  await page.addInitScript(() =>
+    Object.defineProperty(Navigator.prototype, 'webdriver', {
+      get: () => false,
+    }),
+  );
   // Any host but this one and the two fakes below is stray: refused, and the test fails.
   await page.route(
     (url) => !['127.0.0.1', 'localhost'].includes(url.hostname),
