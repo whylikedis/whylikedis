@@ -2,23 +2,23 @@
   "pages": {
     "/": {
       "js": 325900,
-      "css": 33885
+      "css": 33893
     },
     "/daily": {
       "js": 323700,
-      "css": 33885
+      "css": 33893
     },
     "/answers/era5-genocide-claim": {
       "js": 304300,
-      "css": 33885
+      "css": 33893
     },
     "/sessions": {
       "js": 317500,
-      "css": 33885
+      "css": 33893
     },
     "/how-we-check": {
       "js": 296300,
-      "css": 33885
+      "css": 33893
     }
   }
 }
