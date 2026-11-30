@@ -71,8 +71,6 @@
 [data-slot='podium-name'],
 [data-slot='podium-rest'] li > .truncate,
 [data-slot='standings-name'] > .truncate {
-  overflow: visible;
-  text-overflow: clip;
   white-space: normal;
   overflow-wrap: anywhere;
 }
@@ -99,8 +97,5 @@
    of Justice +2" hit that cap and the ellipsis took the "+2". The label wraps there instead, so the
    count always shows (answer-parts.ts keeps the name itself short). */
 [data-slot='citation-chip-label'] {
-  overflow: visible;
-  text-overflow: clip;
   white-space: normal;
-  line-height: 1.25;
 }
