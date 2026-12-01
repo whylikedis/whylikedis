@@ -140,9 +140,12 @@ export function PracticeRound({ cards }: { cards: DailyCard[] }) {
 
   if (!session) {
     return (
-      <Typography variant="body" tone="muted" aria-live="polite">
-        Getting your round ready.
-      </Typography>
+      <Stack gap="md">
+        <Typography variant="h1">Practice</Typography>
+        <Typography variant="body" tone="muted" aria-live="polite">
+          Getting your round ready.
+        </Typography>
+      </Stack>
     );
   }
 
