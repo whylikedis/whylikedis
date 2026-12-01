@@ -105,11 +105,11 @@ export function AccountView() {
     }
     let note = 'Saved.';
     if (email && email !== user.email) {
-      // Supabase emails the new address a link; the change takes effect once it is pressed.
+      // Supabase emails the new address a link; the change takes effect once it is opened.
       const { error: ee } = await supabase().auth.updateUser({ email });
       note = ee
         ? 'Name saved. The new email address could not be used.'
-        : `Saved. To change your email, press the link we sent to ${email}.`;
+        : `Saved. To change your email, open the link we sent to ${email}.`;
     }
     setSaving(false);
     setStatus(note);
