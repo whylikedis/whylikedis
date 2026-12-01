@@ -298,6 +298,7 @@ export function DailyQuestion({
             streak={{ current: streak.current, extended: streak.extended }}
             highlight={progress.highlight}
             celebrate={justRated}
+            focusOnMount={justRated}
             labels={{ xp: justRated ? 'XP earned' : 'XP today' }}
           >
             <ShareCard
