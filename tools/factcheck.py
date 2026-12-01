@@ -110,6 +110,7 @@ def key(url, quote):
 
 
 WAYBACK = "https://web.archive.org/web/"
+RETRY_SECONDS = 3  # backoff before the one re-fetch of a page that lacks the quote
 
 
 @functools.lru_cache(maxsize=None)  # a page cited by many quotes is fetched once per run
@@ -254,6 +255,9 @@ def run(folder=FACTS, online=False, out=print, prefix=""):
         if online and not errs:
             for where, url, quote, archive in quoted(card):
                 status, text = read(url, archive)
+                if text and norm(quote) not in text:  # a bot-block, banner or half-loaded page looks like a missing quote: look once more, uncached
+                    time.sleep(RETRY_SECONDS)
+                    status, text = read.__wrapped__(url, archive)
                 result = "found" if text and norm(quote) in text else "missing" if text else "unreachable"
                 k = key(url, quote)
                 if result == "unreachable" and lock.get(k, {}).get("result") == "found":
@@ -369,6 +373,22 @@ def selftest():
         assert sorted(calls) == sorted(set(calls)) and calls, f"a page was fetched more than once: {calls}"
     finally:
         fetch = real
+        read.cache_clear()
+    global RETRY_SECONDS  # a wrong page once is retried; a quote missing twice still fails
+    real, real_wait, RETRY_SECONDS = fetch, RETRY_SECONDS, 0
+    q = "five words are the minimum here"
+    try:
+        for pages, want in (([(200, "cookie banner only"), (200, "the " + q)], 0), ([(200, "banner"), (200, "other page")], 1)):
+            fetch = lambda u, it=iter(pages): next(it) if u == "https://x.org/a" else (200, q)  # only the quoted page is flaky
+            read.cache_clear()
+            card = dict(good, heard=[dict(good["heard"][0], quote=q)])
+            with tempfile.TemporaryDirectory() as d:
+                json.dump(card, open(os.path.join(d, "r.json"), "w"))
+                out = []
+                run(d, online=True, out=out.append)
+                assert any("not on the page" in x for x in out) == bool(want), f"retry on a wrong page: {out}"
+    finally:
+        fetch, RETRY_SECONDS = real, real_wait
         read.cache_clear()
     for name, card in cards():  # the smoke-alarm test, on the real cards
         if "_broken" in card or check_card(card, name, load_lock()):
