@@ -31,6 +31,7 @@ import { Section } from '@/components/ui/section';
 import { Stack } from '@/components/ui/stack';
 import { Typography } from '@/components/ui/typography';
 import { answerTabTitle } from '@/lib/answer-title';
+import { metaDescription } from '@/lib/meta-description';
 import { MoreOnThis } from './more-on-this';
 import {
   answerLines,
@@ -58,10 +59,12 @@ export async function generateMetadata(props: Props) {
   return pageMeta({
     title: answerTabTitle(c.claim),
     socialTitle: `Your kid heard: “${c.claim}”`,
-    description: answerLines(c)
-      .slice(0, 2)
-      .map((l) => l.says)
-      .join(' '),
+    description: metaDescription(
+      answerLines(c)
+        .slice(0, 2)
+        .map((l) => l.says)
+        .join(' '),
+    ),
     path: `/answers/${c.id}/`,
     share: shareOf(`answers/${c.id}`),
     type: 'article',
