@@ -52,6 +52,9 @@ export function PracticeRound({ cards }: { cards: DailyCard[] }) {
   const [round, setRound] = useState<Round | null>(null);
   const roundRef = useRef<Round | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
+  // Set when the reader asks for another round: the button they pressed leaves the page, so the
+  // new round's first heading takes focus once it is on screen.
+  const focusDeal = useRef(false);
 
   const deal = useCallback(() => {
     const day = dayKey();
@@ -98,6 +101,12 @@ export function PracticeRound({ cards }: { cards: DailyCard[] }) {
     },
     [player],
   );
+
+  useEffect(() => {
+    if (!focusDeal.current || !round || round.session.phase === 'done') return;
+    focusDeal.current = false;
+    headingRef.current?.focus();
+  }, [round]);
 
   const session = round?.session;
   const card = session ? currentItem(session) : undefined;
@@ -184,7 +193,14 @@ export function PracticeRound({ cards }: { cards: DailyCard[] }) {
           </CardContent>
         </Card>
         <Cluster gap="sm">
-          <Button onClick={deal}>Another round</Button>
+          <Button
+            onClick={() => {
+              focusDeal.current = true;
+              deal();
+            }}
+          >
+            Another round
+          </Button>
           <Button variant="outline" render={<Link href="/daily/" />}>
             Back to today&rsquo;s question
           </Button>
