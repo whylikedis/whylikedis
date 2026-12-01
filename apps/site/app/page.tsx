@@ -106,6 +106,7 @@ function Talk() {
             <Dialogue.Suggestion asChild>
               <Link href={`/answers/${c.id}/`} data-intent="home_answer">
                 The whole answer
+                <span className="sr-only"> to “{c.claim}”</span>
               </Link>
             </Dialogue.Suggestion>
             {others.map((x) => (
@@ -306,6 +307,7 @@ function CheckIt() {
                         data-intent="home_answer"
                       >
                         The whole answer
+                        <span className="sr-only"> to “{c.claim}”</span>
                       </Link>
                     </Cluster>
                   </Stack>
