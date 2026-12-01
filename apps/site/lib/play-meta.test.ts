@@ -11,7 +11,10 @@ const page = (p: string) =>
 test('the host and join pages have their own descriptions', () => {
   const c = copy as Record<string, string>;
   const all = [c.PLAY_DESCRIPTION, c.HOST_DESCRIPTION, c.JOIN_DESCRIPTION];
-  assert.ok(all.every((d) => typeof d === 'string' && d.length > 0), 'all three exist');
+  assert.ok(
+    all.every((d) => typeof d === 'string' && d.length > 0),
+    'all three exist',
+  );
   assert.equal(new Set(all).size, 3, 'no two play pages share a description');
 });
 
