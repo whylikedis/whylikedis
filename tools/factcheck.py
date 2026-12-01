@@ -119,7 +119,11 @@ def read(url, archive=""):
     page as it was on the day we quoted it."""
     status, text = fetch(url)
     if not text:
-        _, text = fetch(archive or WAYBACK + "2/" + url)
+        mirror = archive or WAYBACK + "2/" + url
+        code, text = fetch(mirror)
+        if code != 200 or not text:  # the archive fails intermittently: one more try before giving up
+            time.sleep(RETRY_SECONDS)
+            code, text = fetch(mirror)
     return status, text
 
 
@@ -387,6 +391,13 @@ def selftest():
                 out = []
                 run(d, online=True, out=out.append)
                 assert any("not on the page" in x for x in out) == bool(want), f"retry on a wrong page: {out}"
+        blocked, tries = "https://x.org/a", []  # a blocked site whose archive copy fails once, then loads
+        def flaky_archive(u):
+            tries.append(u)
+            return (403, "") if u == blocked else (0, "") if len(tries) == 2 else (200, q)
+        fetch = flaky_archive
+        read.cache_clear()
+        assert read(blocked)[1] == q and len(tries) == 3, f"the archive fallback was not retried: {tries}"
     finally:
         fetch, RETRY_SECONDS = real, real_wait
         read.cache_clear()
