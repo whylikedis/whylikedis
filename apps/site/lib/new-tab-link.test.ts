@@ -16,7 +16,9 @@ test('every link that opens a new tab says so', () => {
   const missing: string[] = [];
   for (const f of files) {
     const src = readFileSync(join(APP, f), 'utf8');
-    for (const m of src.matchAll(/<(Link|a)\b[^>]*?target="_blank"[^>]*?>[\s\S]*?<\/\1>/g)) {
+    for (const m of src.matchAll(
+      /<(Link|a)\b[^>]*?target="_blank"[^>]*?>[\s\S]*?<\/\1>/g,
+    )) {
       if (!/opens in a new tab/i.test(m[0])) {
         const line = src.slice(0, m.index).split('\n').length;
         missing.push(`app/${f}:${line}`);
