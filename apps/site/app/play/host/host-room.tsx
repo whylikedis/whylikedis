@@ -114,7 +114,12 @@ export function HostRoom({ cards }: { cards: ReplyCard[] }) {
     });
   }, [cards, fresh]);
 
-  if (!start) return <Typography tone="muted">Opening a room…</Typography>;
+  if (!start)
+    return (
+      <Typography as="h1" variant="h1">
+        Opening a room…
+      </Typography>
+    );
   if (start.deck.length < 2)
     return (
       <Callout tone="note" title="Not enough answers yet">
