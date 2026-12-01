@@ -105,7 +105,12 @@ export function CodeForm({ bad }: { bad: boolean }) {
         />
       </label>
       {error && (
-        <Typography id="room-code-error" variant="ui-sm" tone="destructive">
+        <Typography
+          id="room-code-error"
+          variant="ui-sm"
+          tone="destructive"
+          role="alert"
+        >
           {error}
         </Typography>
       )}
