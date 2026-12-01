@@ -202,23 +202,25 @@ function Room({ code }: { code: string }) {
           <Typography>This game has ended.</Typography>
         ) : (
           <form onSubmit={join} className="grid max-w-prose gap-4">
-            <label htmlFor="player-name" className="grid gap-2">
-              <Typography as="h1" variant="h2">
+            <div className="grid gap-2">
+              <Typography as="h1" variant="h2" id="player-name-label">
                 Your name for this game
               </Typography>
-              <Typography variant="ui-sm" tone="muted">
+              <Typography variant="ui-sm" tone="muted" id="player-name-hint">
                 Everyone in the room sees it. A first name or a nickname is
                 fine.
               </Typography>
               <Input
                 id="player-name"
+                aria-labelledby="player-name-label"
+                aria-describedby="player-name-hint"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 maxLength={24}
                 autoComplete="nickname"
                 className="text-lg"
               />
-            </label>
+            </div>
             {problem && (
               <Typography variant="ui-sm" tone="destructive" role="alert">
                 {problem}
