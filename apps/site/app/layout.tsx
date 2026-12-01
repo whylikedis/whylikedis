@@ -36,7 +36,13 @@ export const metadata: Metadata = {
   twitter: { card: 'summary_large_image' },
 };
 
-export const viewport: Viewport = { themeColor: '#f7f4ee' };
+// The browser bar follows the colour scheme, in step with --background in whylikedis-theme.css.
+export const viewport: Viewport = {
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#f7f4ee' },
+    { media: '(prefers-color-scheme: dark)', color: '#191814' },
+  ],
+};
 
 export default function Layout({ children }: { children: ReactNode }) {
   return (
