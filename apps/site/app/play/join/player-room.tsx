@@ -162,6 +162,30 @@ function Room({ code, focusOnMount }: { code: string; focusOnMount: boolean }) {
     document.getElementById(id)?.focus();
   }, [focusOnMount, stage]);
 
+  // Once in, the screen under the player's fingers is replaced as the room moves on (the name form
+  // for the lobby, one round's pad for the next, a round for the podium), and the button that had
+  // focus goes with it. Hand focus to the new screen's heading, but only when it was dropped: a
+  // phone that never used the keyboard, or focus the player moved elsewhere, is left alone.
+  const hadFocus = useRef(false);
+  useEffect(() => {
+    const note = () => {
+      if (document.activeElement !== document.body) hadFocus.current = true;
+    };
+    document.addEventListener('focusin', note);
+    return () => document.removeEventListener('focusin', note);
+  }, []);
+  const screen = inRoom ? `${room?.phase}:${room?.round}` : '';
+  useEffect(() => {
+    if (!screen || !hadFocus.current) return;
+    if (document.activeElement && document.activeElement !== document.body)
+      return;
+    const root = document.querySelector<HTMLElement>('[data-phase]');
+    const target = root?.querySelector<HTMLElement>('h1') ?? root;
+    target?.setAttribute('tabindex', '-1');
+    target?.classList.add('outline-none');
+    target?.focus();
+  }, [screen]);
+
   // The join is sent again for about 15 s; past that, say so instead of spinning forever.
   useEffect(() => {
     if (!joining || inRoom || problem) return;
