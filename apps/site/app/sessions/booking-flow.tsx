@@ -51,6 +51,10 @@ const FOR = [
   ],
 ] as const;
 
+// Names the address the reply goes to, so a typo is caught while there is still a page to fix it on.
+const sentCopy = (email: string) =>
+  `Thank you. We will write to you at ${email.trim()} to confirm the time.`;
+
 const dayName = (date: string | null) =>
   date
     ? new Intl.DateTimeFormat('en-US', {
@@ -142,9 +146,9 @@ export function BookingFlow({ topics }: { topics: string[] }) {
         >
           <Cluster gap="sm">
             <CelebrateCheck label="Done" tone="success" />
-            <Typography>
+            <Typography className="min-w-0 break-words">
               {AUTH_ENABLED
-                ? 'Thank you. We will write to you to confirm the time.'
+                ? sentCopy(who.email)
                 : 'Bookings open soon, so nothing was sent yet. Thank you for trying it.'}
             </Typography>
           </Cluster>
