@@ -28,3 +28,18 @@ test('every underlined text link carries data-tap for its 44px hit area', () => 
   }
   assert.deepEqual(missing, []);
 });
+
+test('every external text link (rel="noopener noreferrer") carries data-tap', () => {
+  const missing: string[] = [];
+  for (const f of files) {
+    const src = readFileSync(join(APP, f), 'utf8');
+    for (const m of src.matchAll(/<a\b[^>]*?>/gs)) {
+      const tag = m[0];
+      if (/noopener/.test(tag) && !/\bdata-tap\b/.test(tag)) {
+        const line = src.slice(0, m.index).split('\n').length;
+        missing.push(`app/${f}:${line}`);
+      }
+    }
+  }
+  assert.deepEqual(missing, []);
+});

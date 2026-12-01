@@ -306,6 +306,7 @@ export default async function Answer(props: Props) {
                                   <a
                                     href={safe(s.url)}
                                     rel="noopener noreferrer"
+                                    data-tap="box"
                                   >
                                     {s.publisher}
                                   </a>
