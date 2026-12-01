@@ -48,11 +48,7 @@ export function SignInPanel() {
     return (
       <p className="text-muted-foreground">
         Accounts are not open yet. Everything on the site works without one.{' '}
-        <Link
-          href="/"
-          data-tap="box"
-          className="underline underline-offset-2"
-        >
+        <Link href="/" data-tap="box" className="underline underline-offset-2">
           Back to the start
         </Link>
       </p>
