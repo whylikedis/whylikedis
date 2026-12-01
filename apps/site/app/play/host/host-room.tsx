@@ -11,7 +11,15 @@ import {
   type ReplyCard,
 } from '@whylikedis/games';
 import Link from 'next/link';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Callout } from '@/components/ui/callout';
@@ -84,6 +92,42 @@ function forget() {
   try {
     window.localStorage.removeItem(SAVE_KEY);
   } catch {}
+}
+
+// The kit's host controls show why Start is disabled ("Needs 1 player to start") in a status
+// line, but do not tie it to the button. This gives the status a stable useId id and points the
+// disabled Start button at it with aria-describedby, so a screen reader says why it is disabled.
+// Both elements are in the vendored kit, so they are found by their data-slot hooks.
+function DescribeStart({ children }: { children: ReactNode }) {
+  const id = useId();
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const root = ref.current;
+    if (!root) return;
+    const link = () => {
+      const status = root.querySelector('[data-slot="room-host-status"]');
+      const start = root.querySelector('[data-slot="room-host-primary"]');
+      if (status) status.id = id;
+      if (!start) return;
+      if (status && start.hasAttribute('disabled'))
+        start.setAttribute('aria-describedby', id);
+      else start.removeAttribute('aria-describedby');
+    };
+    link();
+    const watch = new MutationObserver(link);
+    watch.observe(root, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ['disabled'],
+    });
+    return () => watch.disconnect();
+  }, [id]);
+  return (
+    <div ref={ref} className="contents">
+      {children}
+    </div>
+  );
 }
 
 export function HostRoom({ cards }: { cards: ReplyCard[] }) {
@@ -213,17 +257,19 @@ function Stage({
   const standings = roomStandings(room);
 
   const controls = (
-    <LiveRoom.HostControls
-      room={room}
-      send={sendWithRound}
-      roundSeconds={MATCH_SECONDS}
-      score={score}
-      labels={{
-        // The kit's default says "Needs 1 players".
-        needMore: (min, n) =>
-          `Needs ${min} ${min === 1 ? 'player' : 'players'} to start. ${n} so far.`,
-      }}
-    />
+    <DescribeStart>
+      <LiveRoom.HostControls
+        room={room}
+        send={sendWithRound}
+        roundSeconds={MATCH_SECONDS}
+        score={score}
+        labels={{
+          // The kit's default says "Needs 1 players".
+          needMore: (min, n) =>
+            `Needs ${min} ${min === 1 ? 'player' : 'players'} to start. ${n} so far.`,
+        }}
+      />
+    </DescribeStart>
   );
 
   return (
