@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import type { Metadata } from 'next';
+import { metaDescription } from './meta-description';
 import { ImageResponse } from 'next/og';
 import {
   ShareImage,
@@ -111,6 +112,7 @@ export function pageMeta({
   share: { page: string; alt: string };
   type?: 'website' | 'article';
 }): Metadata {
+  description = metaDescription(description);
   const base = `/share/${share.page ? `${share.page}/` : ''}`;
   return {
     title,
