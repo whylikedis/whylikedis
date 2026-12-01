@@ -306,6 +306,7 @@ function InRoom({
                     className="text-primary underline underline-offset-4"
                   >
                     Read the whole answer and its sources
+                    <span className="sr-only"> (opens in a new tab)</span>
                   </Link>
                 )}
               </Stack>
