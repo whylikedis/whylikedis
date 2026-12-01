@@ -20,7 +20,7 @@ test('the player name field is not named by a label that wraps the heading', () 
 test('the player name field is named by the heading and described by the hint', () => {
   const tag = src.slice(src.lastIndexOf('<Input', at), src.indexOf('/>', at));
   assert.match(tag, /aria-labelledby="player-name-label"/);
-  assert.match(tag, /aria-describedby="player-name-hint"/);
+  assert.match(tag, /aria-describedby=\{[^}]*'player-name-hint'/s);
   assert.match(src, /id="player-name-label"/);
   assert.match(src, /id="player-name-hint"/);
 });

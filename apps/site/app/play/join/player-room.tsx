@@ -213,7 +213,11 @@ function Room({ code }: { code: string }) {
               <Input
                 id="player-name"
                 aria-labelledby="player-name-label"
-                aria-describedby="player-name-hint"
+                aria-describedby={
+                  problem
+                    ? 'player-name-hint player-name-problem'
+                    : 'player-name-hint'
+                }
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 maxLength={24}
@@ -222,7 +226,12 @@ function Room({ code }: { code: string }) {
               />
             </div>
             {problem && (
-              <Typography variant="ui-sm" tone="destructive" role="alert">
+              <Typography
+                id="player-name-problem"
+                variant="ui-sm"
+                tone="destructive"
+                role="alert"
+              >
                 {problem}
               </Typography>
             )}
