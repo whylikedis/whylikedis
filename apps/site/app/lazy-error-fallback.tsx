@@ -25,7 +25,7 @@ function Plain({ error, reset, retry, where, onBack }: Props) {
       <div className="flex gap-3">
         <button
           type="button"
-          className="rounded-md border px-4 py-2"
+          className="min-h-11 rounded-md border px-4 py-2"
           onClick={reset ?? retry}
         >
           Try again
@@ -33,7 +33,7 @@ function Plain({ error, reset, retry, where, onBack }: Props) {
         {onBack && (
           <button
             type="button"
-            className="rounded-md border px-4 py-2"
+            className="min-h-11 rounded-md border px-4 py-2"
             onClick={onBack}
           >
             Go back
