@@ -438,7 +438,6 @@ export function DailyQuestion({
                 <Cluster gap="sm">
                   <Button
                     variant="outline"
-                    size="sm"
                     render={<Link href="/daily/practice/" />}
                     onClick={() =>
                       capture('daily_next_tapped', {
