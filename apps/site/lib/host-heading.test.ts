@@ -16,3 +16,26 @@ test('the host room shows an h1 while it opens a room', () => {
   const loading = src.slice(at, src.indexOf('start.deck.length', at));
   assert.match(loading, /as="h1"/);
 });
+
+// Every other state of the host room needs the page's h1 too: the empty deck, the countdown
+// before a round, and the moment before the room's state exists.
+test('the host room shows an h1 when there are not enough answers', () => {
+  const at = src.indexOf('start.deck.length < 2');
+  assert.ok(at > 0, 'the empty-deck branch moved; update this test');
+  const branch = src.slice(at, src.indexOf('return (\n    <Stage', at));
+  assert.match(branch, /as="h1"/);
+});
+
+test('the host room shows an h1 before its state exists', () => {
+  const at = src.indexOf('if (!room)');
+  assert.ok(at > 0, 'the no-room branch moved; update this test');
+  const branch = src.slice(at, src.indexOf('const round =', at));
+  assert.match(branch, /as="h1"/);
+});
+
+test('the host room shows an h1 during the countdown', () => {
+  const at = src.indexOf("room.phase === 'countdown'");
+  assert.ok(at > 0, 'the countdown branch moved; update this test');
+  const branch = src.slice(at, src.indexOf('LiveRoom.Countdown', at));
+  assert.match(branch, /as="h1"/);
+});

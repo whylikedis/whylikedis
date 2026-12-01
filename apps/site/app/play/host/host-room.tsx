@@ -122,9 +122,14 @@ export function HostRoom({ cards }: { cards: ReplyCard[] }) {
     );
   if (start.deck.length < 2)
     return (
-      <Callout tone="note" title="Not enough answers yet">
-        A game needs at least two checked answers. More are on the way.
-      </Callout>
+      <Stack gap="md">
+        <Typography as="h1" variant="h1">
+          Not enough answers yet
+        </Typography>
+        <Callout tone="note">
+          A game needs at least two checked answers. More are on the way.
+        </Callout>
+      </Stack>
     );
   return (
     <Stage
@@ -198,7 +203,12 @@ function Stage({
   useEffect(() => setOrigin(window.location.origin), []);
   const href = `${origin}/play/join/?code=${initial.code}`;
 
-  if (!room) return null;
+  if (!room)
+    return (
+      <Typography as="h1" variant="h1">
+        Opening a room…
+      </Typography>
+    );
   const round = room.round > 0 ? deck[room.round - 1] : undefined;
   const standings = roomStandings(room);
 
@@ -269,7 +279,7 @@ function Stage({
 
       {room.phase === 'countdown' && (
         <Stack gap="lg" className="items-center py-10 text-center">
-          <Typography variant="ui-sm" tone="muted">
+          <Typography as="h1" variant="ui-sm" tone="muted">
             {room.round === 0
               ? 'First round'
               : `Round ${room.round + 1} of ${room.rounds}`}
