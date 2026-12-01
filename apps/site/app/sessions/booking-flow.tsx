@@ -268,6 +268,7 @@ export function BookingFlow({ topics }: { topics: string[] }) {
                   <Input
                     required
                     autoComplete="name"
+                    spellCheck={false}
                     value={who.name}
                     onChange={(e) => setWho({ ...who, name: e.target.value })}
                   />

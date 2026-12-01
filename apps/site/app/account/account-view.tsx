@@ -197,6 +197,7 @@ export function AccountView() {
                 id={ids.first}
                 name="first_name"
                 autoComplete="given-name"
+                spellCheck={false}
                 defaultValue={p.first_name ?? ''}
               />
             </div>
@@ -208,6 +209,7 @@ export function AccountView() {
                 id={ids.last}
                 name="last_name"
                 autoComplete="family-name"
+                spellCheck={false}
                 defaultValue={p.last_name ?? ''}
               />
             </div>
