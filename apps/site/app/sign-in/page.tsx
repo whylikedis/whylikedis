@@ -4,12 +4,17 @@ import { Section } from '@/components/ui/section';
 import { Typography } from '@/components/ui/typography';
 import { AUTH_ENABLED } from '@/lib/supabase/config';
 import { signInLead } from '@/lib/sign-in-lead';
+import { shareOf } from '../share-cards';
+import { pageMeta } from '@/lib/share-image';
 import { SignInPanel } from './sign-in-panel';
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: 'Sign in',
-  alternates: { canonical: '/sign-in/' },
-};
+  description:
+    'Sign in to keep your place in the daily question and your practice rounds.',
+  path: '/sign-in/',
+  share: shareOf(''),
+});
 
 export default function SignIn() {
   return (

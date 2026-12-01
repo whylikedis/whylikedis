@@ -5,6 +5,7 @@ import { AccountView } from './account-view';
 
 export const metadata: Metadata = {
   title: 'Your account',
+  description: 'Your sign-in and what is saved to your account.',
   alternates: { canonical: '/account/' },
 };
 
