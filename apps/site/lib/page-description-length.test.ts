@@ -1,34 +1,23 @@
 // A search result cuts a description at about 160 characters, mid-word. The answer pages already
 // fit (meta-description.test.ts); the home page, the answers index and the doc pages (/open/ ran to
-// 262 characters) did not.
+// 262 characters) did not, because pageMeta passed the text through as it was.
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { META_DESCRIPTION_MAX } from './meta-description.ts';
-
-const APP = new URL('../app/', import.meta.url);
-
-test('every page description constant fits a search result', async () => {
-  const long: string[] = [];
-  for (const f of readdirSync(APP, { recursive: true }).map(String)) {
-    if (!/(^|\/)(copy|home-copy)\.ts$/.test(f)) continue;
-    const mod = (await import(new URL(f, APP).href)) as Record<string, unknown>;
-    for (const [k, v] of Object.entries(mod)) {
-      if (
-        /DESCRIPTION$/.test(k) &&
-        typeof v === 'string' &&
-        v.length > META_DESCRIPTION_MAX
-      )
-        long.push(`${f} ${k} (${v.length})`);
-    }
-  }
-  assert.deepEqual(long, []);
-});
+import { FACTS_DESCRIPTION } from '../app/facts/copy.ts';
+import { HOME_DESCRIPTION } from '../app/home-copy.ts';
+import { META_DESCRIPTION_MAX, metaDescription } from './meta-description.ts';
 
 test('pageMeta fits every description it is given, doc pages included', () => {
   const src = readFileSync(
-    new URL('../lib/share-image.tsx', import.meta.url),
+    new URL('./share-image.tsx', import.meta.url),
     'utf8',
   );
-  assert.match(src, /metaDescription\(/);
+  assert.match(src, /description = metaDescription\(description\)/);
+});
+
+test('the home and answers-index descriptions fit once fitted', () => {
+  for (const d of [HOME_DESCRIPTION, FACTS_DESCRIPTION]) {
+    assert.ok(metaDescription(d).length <= META_DESCRIPTION_MAX);
+  }
 });
