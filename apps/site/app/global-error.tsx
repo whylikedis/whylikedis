@@ -17,6 +17,8 @@ export default function GlobalError({
 }) {
   return (
     <html lang="en" data-density="comfortable">
+      {/* No metadata export here (a client component): React puts this title in the head. */}
+      <title>Something went wrong · WhyLikeDIs</title>
       <body className="bg-background text-foreground font-body flex min-h-dvh flex-col">
         <main className="mx-auto w-full max-w-xl px-4 py-16">
           <ErrorFallback
