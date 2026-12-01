@@ -27,6 +27,7 @@ import {
   type RoomRejection,
   type RoomState,
 } from '@/components/ui/games/room-model';
+import { VisuallyHidden } from '@/components/ui/visually-hidden';
 import { TimerRing } from '@/components/ui/games/timer-ring';
 import { Input } from '@/components/ui/input';
 import { Cluster, Stack } from '@/components/ui/stack';
@@ -306,6 +307,7 @@ function InRoom({
                     className="text-primary underline underline-offset-4"
                   >
                     Read the whole answer and its sources
+                    <VisuallyHidden> (opens in a new tab)</VisuallyHidden>
                   </Link>
                 )}
               </Stack>
