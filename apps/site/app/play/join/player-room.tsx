@@ -271,6 +271,7 @@ function Room({ code, focusOnMount }: { code: string; focusOnMount: boolean }) {
                 onChange={(e) => setName(e.target.value)}
                 maxLength={24}
                 autoComplete="nickname"
+                spellCheck={false}
                 className="text-lg"
               />
             </div>
