@@ -237,7 +237,12 @@ function Stage({
       {resumed && room.phase !== 'lobby' && room.phase !== 'closed' && (
         <Callout tone="note" title="Back in the game">
           The page reloaded and picked up where it was. Players stay in.{' '}
-          <Button variant="link" className="h-auto p-0" onClick={onStartOver}>
+          <Button
+            variant="link"
+            data-tap="box"
+            className="h-auto p-0"
+            onClick={onStartOver}
+          >
             Start a new game instead
           </Button>
         </Callout>
