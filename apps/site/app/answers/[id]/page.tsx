@@ -30,6 +30,7 @@ import { Prose } from '@/components/ui/prose';
 import { Section } from '@/components/ui/section';
 import { Stack } from '@/components/ui/stack';
 import { Typography } from '@/components/ui/typography';
+import { answerTabTitle } from '@/lib/answer-title';
 import { MoreOnThis } from './more-on-this';
 import {
   answerLines,
@@ -55,7 +56,7 @@ export async function generateMetadata(props: Props) {
   const c = await find(props);
   // A preview shows the claim as heard, in quotes, so it never reads as our own words.
   return pageMeta({
-    title: c.claim,
+    title: answerTabTitle(c.claim),
     socialTitle: `Your kid heard: “${c.claim}”`,
     description: answerLines(c)
       .slice(0, 2)
