@@ -8,6 +8,7 @@ import {
   MATCH_SECONDS,
   scoreMatchRound,
   type MatchRound,
+  usableSavedGame,
   type ReplyCard,
 } from '@whylikedis/games';
 import Link from 'next/link';
@@ -53,7 +54,6 @@ const CODE_MINUTES = 60;
 // A reload of the big screen must not end the game: the room and its deal are kept in this
 // browser and picked up again, so the phones carry on where they were.
 const SAVE_KEY = 'wld.room.host';
-const SAVE_HOURS = 3;
 
 type Saved = { room: RoomState; deck: MatchRound[]; savedAt: number };
 
@@ -61,15 +61,7 @@ function loadSaved(): Saved | null {
   try {
     const raw = window.localStorage.getItem(SAVE_KEY);
     if (!raw) return null;
-    const saved = JSON.parse(raw) as Saved;
-    if (
-      !saved?.room?.code ||
-      !Array.isArray(saved.deck) ||
-      saved.room.phase === 'closed' ||
-      Date.now() - saved.savedAt > SAVE_HOURS * 3_600_000
-    )
-      return null;
-    return saved;
+    return usableSavedGame<RoomState>(JSON.parse(raw), Date.now());
   } catch {
     return null;
   }
