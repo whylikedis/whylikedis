@@ -2,7 +2,6 @@
 // line of text 17 to 24px tall. Without `data-tap` it has no invisible pad, so a thumb a line
 // above or below misses it. The e2e build has accounts on, so the browser checks never see the
 // sentence the sign-in page shows while accounts are closed: this reads the source instead.
-// (The live rooms under app/play are left out; they are checked by rooms.spec.ts.)
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -12,7 +11,7 @@ const APP = new URL('../app', import.meta.url).pathname;
 
 const files = (readdirSync(APP, { recursive: true }) as string[])
   .map(String)
-  .filter((f) => f.endsWith('.tsx') && !f.startsWith('play'));
+  .filter((f) => f.endsWith('.tsx'));
 
 test('every underlined text link carries data-tap for its 44px hit area', () => {
   const missing: string[] = [];

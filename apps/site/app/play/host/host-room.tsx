@@ -409,6 +409,7 @@ function RoundScreen({
                   .{' '}
                   <Link
                     href={solution.href}
+                    data-tap="box"
                     className="underline underline-offset-4"
                   >
                     All of them on the answer page
