@@ -19,6 +19,9 @@ export function metaDescription(
   }
   if (out) return out;
   const cut = flat.slice(0, max - 1);
-  const word = cut.slice(0, cut.lastIndexOf(' ') > 0 ? cut.lastIndexOf(' ') : cut.length);
+  const word = cut.slice(
+    0,
+    cut.lastIndexOf(' ') > 0 ? cut.lastIndexOf(' ') : cut.length,
+  );
   return `${word.replace(/[\s,;:.\-–—]+$/, '')}…`;
 }

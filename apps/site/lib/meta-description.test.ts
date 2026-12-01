@@ -1,7 +1,7 @@
 // An answer page's meta description was its first two answer sentences: up to 816 characters, which
 // a search result cuts mid-word at about 160. Every answer page must give a description that fits.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { META_DESCRIPTION_MAX, metaDescription } from './meta-description.ts';
 
@@ -25,6 +25,13 @@ test('text that already fits is unchanged', () => {
   assert.equal(metaDescription('Short.'), 'Short.');
 });
 
+const usesHelper = /description: metaDescription\(/.test(
+  readFileSync(
+    new URL('../app/answers/[id]/page.tsx', import.meta.url),
+    'utf8',
+  ),
+);
+
 test('the answer page sets its description through metaDescription', () => {
   assert.match(
     read('app/answers/[id]/page.tsx'),
@@ -33,24 +40,27 @@ test('the answer page sets its description through metaDescription', () => {
 });
 
 test('every verified answer fits a search result description', () => {
-  const site = JSON.parse(read('data/site.json')) as {
-    cards: {
-      status: string;
-      id: string;
+  // The cards themselves (the repository's facts/ folder), not the generated data/site.json,
+  // which CI does not have.
+  const dir = new URL('../../../facts/', import.meta.url);
+  const tooLong: string[] = [];
+  let verified = 0;
+  for (const f of readdirSync(dir).filter((n) => n.endsWith('.json'))) {
+    const c = JSON.parse(readFileSync(new URL(f, dir), 'utf8')) as {
+      status?: string;
       answer: string;
       answer_claims?: { says: string }[];
-    }[];
-  };
-  const src = read('app/answers/[id]/page.tsx');
-  const uses = /description: metaDescription\(/.test(src);
-  const tooLong: string[] = [];
-  for (const c of site.cards.filter((x) => x.status === 'verified')) {
-    const raw = (c.answer_claims?.length
-      ? c.answer_claims.slice(0, 2).map((l) => l.says)
-      : [c.answer]
+    };
+    if (c.status !== 'verified') continue;
+    verified += 1;
+    const raw = (
+      c.answer_claims?.length
+        ? c.answer_claims.slice(0, 2).map((l) => l.says)
+        : [c.answer]
     ).join(' ');
-    const shown = uses ? metaDescription(raw) : raw;
-    if (shown.length > META_DESCRIPTION_MAX) tooLong.push(c.id);
+    const shown = usesHelper ? metaDescription(raw) : raw;
+    if (shown.length > META_DESCRIPTION_MAX) tooLong.push(f);
   }
+  assert.ok(verified > 0);
   assert.deepEqual(tooLong, []);
 });
