@@ -16,7 +16,9 @@ test('every destructive-tone text has role="alert"', () => {
   const missing: string[] = [];
   for (const f of files) {
     const src = readFileSync(join(APP, f), 'utf8');
-    for (const m of src.matchAll(/<Typography\b[^>]*?tone="destructive"[^>]*?>/g)) {
+    for (const m of src.matchAll(
+      /<Typography\b[^>]*?tone="destructive"[^>]*?>/g,
+    )) {
       if (!m[0].includes('role="alert"')) {
         const line = src.slice(0, m.index).split('\n').length;
         missing.push(`app/${f}:${line} needs role="alert"`);
