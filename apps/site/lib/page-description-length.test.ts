@@ -14,7 +14,11 @@ test('every page description constant fits a search result', async () => {
     if (!/(^|\/)(copy|home-copy)\.ts$/.test(f)) continue;
     const mod = (await import(new URL(f, APP).href)) as Record<string, unknown>;
     for (const [k, v] of Object.entries(mod)) {
-      if (/DESCRIPTION$/.test(k) && typeof v === 'string' && v.length > META_DESCRIPTION_MAX)
+      if (
+        /DESCRIPTION$/.test(k) &&
+        typeof v === 'string' &&
+        v.length > META_DESCRIPTION_MAX
+      )
         long.push(`${f} ${k} (${v.length})`);
     }
   }
@@ -22,6 +26,9 @@ test('every page description constant fits a search result', async () => {
 });
 
 test('pageMeta fits every description it is given, doc pages included', () => {
-  const src = readFileSync(new URL('../lib/share-image.tsx', import.meta.url), 'utf8');
+  const src = readFileSync(
+    new URL('../lib/share-image.tsx', import.meta.url),
+    'utf8',
+  );
   assert.match(src, /metaDescription\(/);
 });
