@@ -4,12 +4,12 @@ import { Section } from '@/components/ui/section';
 import { pageMeta } from '@/lib/share-image';
 import { PREVIEW, site } from '../../data';
 import { shareOf } from '../../share-cards';
-import { HOST_TITLE, PLAY_DESCRIPTION } from '../copy';
+import { HOST_TITLE, HOST_DESCRIPTION } from '../copy';
 import { HostRoom } from './host-room';
 
 export const metadata = pageMeta({
   title: HOST_TITLE,
-  description: PLAY_DESCRIPTION,
+  description: HOST_DESCRIPTION,
   path: '/play/host/',
   share: shareOf('play'),
 });

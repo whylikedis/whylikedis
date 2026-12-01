@@ -1,12 +1,12 @@
 import { Section } from '@/components/ui/section';
 import { pageMeta } from '@/lib/share-image';
 import { shareOf } from '../../share-cards';
-import { JOIN_TITLE, PLAY_DESCRIPTION } from '../copy';
+import { JOIN_TITLE, JOIN_DESCRIPTION } from '../copy';
 import { PlayerRoom } from './player-room';
 
 export const metadata = pageMeta({
   title: JOIN_TITLE,
-  description: PLAY_DESCRIPTION,
+  description: JOIN_DESCRIPTION,
   path: '/play/join/',
   share: shareOf('play'),
 });
