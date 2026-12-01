@@ -9,7 +9,7 @@ import {
 } from '@whylikedis/games';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Callout } from '@/components/ui/callout';
 import { AnswerPad, choiceKey } from '@/components/ui/games/answer-pad';
@@ -57,19 +57,29 @@ const ordinal = (n: number) => {
 
 export function PlayerRoom({ initialCode }: { initialCode: string | null }) {
   const code = initialCode ? normalizeJoinCode(initialCode) : null;
-  if (code) return <Room code={code} />;
+  // Submitting the code form swaps it for the room, so the Join button that had focus is removed and
+  // focus falls to <body>. Only a visit that came through the form hands focus on; arriving by the
+  // QR link must not pull it.
+  const typedHere = useRef(false);
+  if (code) return <Room code={code} focusOnMount={typedHere.current} />;
   // The page's own heading: /play shows this form under its own.
   return (
     <Stack gap="md">
       <Typography as="h1" variant="h2">
         {JOIN_TITLE}
       </Typography>
-      <CodeForm bad={!!initialCode} />
+      <CodeForm bad={!!initialCode} onJoin={() => (typedHere.current = true)} />
     </Stack>
   );
 }
 
-export function CodeForm({ bad }: { bad: boolean }) {
+export function CodeForm({
+  bad,
+  onJoin,
+}: {
+  bad: boolean;
+  onJoin?: () => void;
+}) {
   const router = useRouter();
   const [value, setValue] = useState('');
   const [error, setError] = useState(
@@ -82,6 +92,7 @@ export function CodeForm({ bad }: { bad: boolean }) {
         e.preventDefault();
         const code = normalizeJoinCode(value);
         if (!code) return setError('A code has six letters and numbers.');
+        onJoin?.();
         router.push(`/play/join/?code=${code}`);
       }}
     >
@@ -123,7 +134,7 @@ export function CodeForm({ bad }: { bad: boolean }) {
   );
 }
 
-function Room({ code }: { code: string }) {
+function Room({ code, focusOnMount }: { code: string; focusOnMount: boolean }) {
   const selfId = useDeviceId();
   const { transport, status } = useRoomTransport(
     'player',
@@ -142,6 +153,14 @@ function Room({ code }: { code: string }) {
 
   const inRoom =
     !!room && !!selfId && room.players.some((p) => p.id === selfId);
+
+  // Keep keyboard focus in step with what replaced the form: the waiting line, then the name field.
+  const stage = !room ? 'finding' : !inRoom ? 'name' : 'in';
+  useEffect(() => {
+    if (!focusOnMount) return;
+    const id = { finding: 'finding-room', name: 'player-name', in: '' }[stage];
+    document.getElementById(id)?.focus();
+  }, [focusOnMount, stage]);
 
   // The join is sent again for about 15 s; past that, say so instead of spinning forever.
   useEffect(() => {
@@ -183,7 +202,13 @@ function Room({ code }: { code: string }) {
     return (
       <Stack gap="md">
         {header}
-        <Typography tone="muted" role="status">
+        <Typography
+          tone="muted"
+          role="status"
+          id="finding-room"
+          tabIndex={-1}
+          className="outline-none"
+        >
           {ROOMS_ACROSS_DEVICES
             ? 'Finding the room…'
             : 'Finding the room… In this preview, the host must be open in another tab of this browser.'}
