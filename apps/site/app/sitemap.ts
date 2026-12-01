@@ -15,6 +15,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/facts/',
     '/how-we-check/',
     '/daily/',
+    '/daily/practice/',
     '/updates/',
     '/sessions/',
     ...Object.keys(site.docs).map((doc) => `/${doc}/`),
