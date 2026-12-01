@@ -8,7 +8,7 @@
     python3 tools/factcheck.py render       write FACTS.md, the readable view of every card
     python3 tools/factcheck.py selftest     prove the gate fails on a bad card
 """
-import functools, hashlib, html, json, os, re, shutil, subprocess, sys, urllib.request
+import functools, hashlib, html, json, os, re, shutil, subprocess, sys, time, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from urllib.parse import urlparse
@@ -42,6 +42,23 @@ def page_text(raw):
     return norm(html.unescape(re.sub(r"(?s)<[^>]+>", " ", raw)))
 
 
+FETCH_SECONDS = 60  # wall clock for one page; urlopen's timeout only bounds each socket read, so a host dripping bytes never trips it
+
+
+def read_capped(r, limit=30_000_000, seconds=FETCH_SECONDS):
+    """Read a response in chunks and give up when the wall-clock budget is spent (raises TimeoutError)."""
+    end, chunks, size = time.monotonic() + seconds, [], 0
+    while size < limit:
+        if time.monotonic() > end:
+            raise TimeoutError(f"page not finished within {seconds}s")
+        chunk = r.read(min(65536, limit - size))
+        if not chunk:
+            break
+        chunks.append(chunk)
+        size += len(chunk)
+    return b"".join(chunks)
+
+
 def fetch(url):
     """(status, text). Only https; a browser-like agent string because many archives refuse the default one."""
     if urlparse(url).scheme != "https":
@@ -49,7 +66,7 @@ def fetch(url):
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (compatible; factcheck/0)", "Accept": "text/html,*/*"})
     try:
         with urllib.request.urlopen(req, timeout=25) as r:
-            body = r.read(30_000_000)
+            body = read_capped(r)
             kind = r.headers.get("Content-Type", "")
             if "pdf" in kind or body[:5] == b"%PDF-":
                 # Optional: PDFs are read only where the pdftotext program (poppler) is installed.
@@ -379,6 +396,17 @@ def selftest():
             assert norm(quote) in page_text(page), f"a copied quote was not found (seed {seed}): {quote!r}"
     assert norm("“Smart” quotes — and  spaces") == '"smart" quotes - and spaces'
     assert "hidden" not in page_text("<p>Shown</p><script>hidden</script>") and "shown" in page_text("<p>Shown</p>")
+    class Drip:  # a host that sends one byte per read, forever: the failure that hung the weekly online check
+        def read(self, n):
+            time.sleep(0.05)
+            return b"x"
+    t0 = time.monotonic()
+    try:
+        read_capped(Drip(), seconds=0.3)
+        raise AssertionError("a page that never finishes was read without a time limit")
+    except TimeoutError:
+        assert time.monotonic() - t0 < 5, "read_capped overran its time budget"
+    assert read_capped(__import__("io").BytesIO(b"abc" * 100000), limit=10) == b"abcabcabca"
     print("ok: factcheck selftest")
 
 
