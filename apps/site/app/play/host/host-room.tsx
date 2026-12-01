@@ -248,7 +248,7 @@ function Stage({
         </Callout>
       )}
       {status === 'retrying' && (
-        <Callout tone="warn" title="Reconnecting">
+        <Callout role="status" tone="warn" title="Reconnecting">
           The room lost its connection for a moment. Players stay in.
         </Callout>
       )}

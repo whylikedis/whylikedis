@@ -317,7 +317,7 @@ export function BookingFlow({ topics }: { topics: string[] }) {
           ]}
         />
         {failed && (
-          <Callout tone="danger" title="That did not go through">
+          <Callout role="alert" tone="danger" title="That did not go through">
             Please try again in a moment.
           </Callout>
         )}
