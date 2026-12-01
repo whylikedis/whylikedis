@@ -125,7 +125,7 @@ export function SignInPanel() {
         sentTo={sentTo}
         sentTitle="Check your email"
         sentMessage={(address) =>
-          `We sent a 6-digit code to ${address}. You can also press the link in that email.`
+          `We sent a 6-digit code to ${address}. You can also open the link in that email.`
         }
         onUseAnotherEmail={() => {
           setSentTo(undefined);
