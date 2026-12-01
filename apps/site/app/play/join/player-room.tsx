@@ -302,6 +302,7 @@ function InRoom({
                   <Link
                     href={solution.href}
                     target="_blank"
+                    data-tap="box"
                     className="text-primary underline underline-offset-4"
                   >
                     Read the whole answer and its sources
