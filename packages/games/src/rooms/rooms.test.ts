@@ -104,6 +104,21 @@ test('scores right answers by time left, wrong and late ones at zero', () => {
   );
 });
 
+test('an answer without a usable time scores zero, never NaN', () => {
+  const w = { openedAt: 1000, endsAt: 21000 };
+  for (const at of [undefined, null, 'soon', NaN, Infinity, -Infinity]) {
+    const points = scoreMatch({ value: 'a', at: at as never }, 'a', w);
+    assert.equal(points, 0, `at=${String(at)}`);
+  }
+  const round = scoreMatchRound(
+    { p: { value: 'a', at: undefined as never }, q: { value: 'a', at: 1000 } },
+    ['p', 'q'],
+    'a',
+    w,
+  );
+  assert.deepEqual(round, { p: 0, q: MATCH_POINTS });
+});
+
 test('reads prompts and solutions from the wire as untrusted', () => {
   const [round] = dealMatchReply([card('a'), card('b')], 's');
   assert.deepEqual(

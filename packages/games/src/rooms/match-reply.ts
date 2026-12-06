@@ -129,6 +129,9 @@ export function scoreMatch(
   window: { openedAt: number; endsAt: number },
 ): number {
   if (!answer || answer.value !== correct) return 0;
+  // An answer's time arrives from a phone: a missing, null or text `at` is no valid time, and
+  // would otherwise turn the points (and the player's running total) into NaN.
+  if (typeof answer.at !== 'number' || !Number.isFinite(answer.at)) return 0;
   const span = window.endsAt - window.openedAt;
   if (span <= 0) return MATCH_POINTS;
   if (answer.at > window.endsAt) return 0;
