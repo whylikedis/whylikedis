@@ -25,11 +25,11 @@
     "ci:local": "lefthook run pre-push --all-files --force"
   },
   "devDependencies": {
-    "@commitlint/cli": "^21.2.4",
+    "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.0.2",
     "@evilmartians/lefthook": "^2.2.4",
     "markdownlint-cli2": "^0.24.0",
-    "prettier": "^3.9.10",
+    "prettier": "^3.10.2",
     "turbo": "^2.9.8"
   }
 }
