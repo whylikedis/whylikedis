@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 
-// @interlace/grid-field v1.1.0 — Interlace design system.
+// @interlace/grid-field v1.3.0 — Interlace design system.
 // Docs, props and live preview: https://ds.interlace.tools/c/grid-field
 // What changed since: https://ds.interlace.tools/c/grid-field#history
 // Generated banner — keep it, the upgrade diff reads this version.
@@ -60,7 +60,10 @@ import * as React from 'react';
  */
 
 import { cn } from '@/lib/utils';
+import { observeIntersection } from '@/lib/observe';
+import { listen } from '@/lib/events';
 import { useReducedMotion } from '@/hooks/use-reduced-motion';
+import { motionDuration, motionEase } from '@/lib/motion-token';
 
 const FADE = {
   none: '',
@@ -160,26 +163,26 @@ export function GridField({
     const rects = Array.from(svg.querySelectorAll<SVGRectElement>('[data-slot=grid-field-cell]'));
     if (!rects.length || typeof rects[0]!.animate !== 'function') return;
     const next = seeded(seed + 1);
+    const ambient = motionDuration(svg, 'ambient');
     const animations = rects.map((rect) =>
       rect.animate([{ opacity: 0 }, { opacity: peak }, { opacity: 0 }], {
-        duration: 4000 + next() * 4000,
-        delay: -next() * 8000,
+        duration: (ambient * (2 + 2 * next())) / 3,
+        delay: (-ambient * 4 * next()) / 3,
         iterations: Infinity,
-        easing: 'ease-in-out',
+        easing: motionEase(rect, 'move'),
       }),
     );
-    const io =
-      typeof IntersectionObserver === 'undefined'
-        ? null
-        : new IntersectionObserver(([entry]) => {
-            for (const a of animations) {
-              if (entry?.isIntersecting) a.play();
-              else a.pause();
-            }
-          });
-    io?.observe(svg);
+    const stopIo = observeIntersection(
+      svg,
+      (entry) => {
+        for (const a of animations) {
+          if (entry.isIntersecting) a.play();
+          else a.pause();
+        }
+      },
+    );
     return () => {
-      io?.disconnect();
+      stopIo();
       for (const a of animations) a.cancel();
     };
   }, [moving, cellsKey, seed, peak]);
@@ -200,11 +203,11 @@ export function GridField({
     const onLeave = () => {
       hover.style.opacity = '0';
     };
-    surface.addEventListener('pointermove', onMove, { passive: true });
-    surface.addEventListener('pointerleave', onLeave);
+    const offMove = listen(surface, 'pointermove', onMove, { passive: true });
+    const offLeave = listen(surface, 'pointerleave', onLeave);
     return () => {
-      surface.removeEventListener('pointermove', onMove);
-      surface.removeEventListener('pointerleave', onLeave);
+      offMove();
+      offLeave();
     };
   }, [interactive, cell, peak]);
 
@@ -247,7 +250,7 @@ export function GridField({
             height={cell - 1}
             fill={litColor}
             style={{ opacity: 0 }}
-            className={reduced ? undefined : 'transition-opacity duration-300 ease-out'}
+            className={reduced ? undefined : 'transition-opacity duration-(--duration-medium) ease-enter'}
           />
         ) : null}
       </svg>

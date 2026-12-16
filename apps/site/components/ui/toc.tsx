@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 
-// @interlace/toc v2.1.1 — Interlace design system.
+// @interlace/toc v2.2.0 — Interlace design system.
 // Docs, props and live preview: https://ds.interlace.tools/c/toc
 // What changed since: https://ds.interlace.tools/c/toc#history
 // Generated banner — keep it, the upgrade diff reads this version.
@@ -100,7 +100,11 @@ import * as React from 'react';
 import { ChevronDownIcon } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
-import { useReducedMotion } from '@/hooks/use-reduced-motion';
+import { listen } from '@/lib/events';
+import { nextFrame } from '@/lib/frame';
+import { observeResize } from '@/lib/observe';
+import { scrollIntoView } from '@/lib/scroll';
+import { useTimeout } from '@/lib/timers';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerTrigger } from '@/components/ui/drawer';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 
@@ -151,15 +155,15 @@ function useTocSpy(items: TocItem[]): Spy {
     sectionProgress: 0,
   });
   const held = React.useRef<string | null>(null);
-  const settle = React.useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const settle = useTimeout();
   const measure = React.useRef<() => void>(() => {});
 
   React.useEffect(() => {
     if (items.length === 0) return;
-    let frame = 0;
+    let cancelFrame: (() => void) | null = null;
 
     const read = () => {
-      frame = 0;
+      cancelFrame = null;
       const headings = items
         .map((item) => document.getElementById(item.id))
         .filter((node): node is HTMLElement => node !== null);
@@ -200,26 +204,25 @@ function useTocSpy(items: TocItem[]): Spy {
       // While a picked jump is still scrolling, keep holding its target and
       // let go once the scroll has been quiet for a moment.
       if (held.current) {
-        clearTimeout(settle.current);
-        settle.current = setTimeout(() => {
+        settle.set(() => {
           held.current = null;
           schedule();
         }, 120);
       }
-      if (!frame) frame = requestAnimationFrame(read);
+      if (!cancelFrame) cancelFrame = nextFrame(read);
     };
 
     measure.current = schedule;
     schedule();
-    window.addEventListener('scroll', schedule, { passive: true });
-    window.addEventListener('resize', schedule, { passive: true });
+    const offScroll = listen(window, 'scroll', schedule, { passive: true });
+    const offResize = listen(window, 'resize', schedule, { passive: true });
     return () => {
-      cancelAnimationFrame(frame);
-      clearTimeout(settle.current);
-      window.removeEventListener('scroll', schedule);
-      window.removeEventListener('resize', schedule);
+      cancelFrame?.();
+      settle.clear();
+      offScroll();
+      offResize();
     };
-  }, [items]);
+  }, [items, settle]);
 
   const hold = React.useCallback((id: string) => {
     held.current = id;
@@ -231,10 +234,10 @@ function useTocSpy(items: TocItem[]): Spy {
 }
 
 /** Scroll to a heading, put it in the URL, and move focus to it. */
-function jumpTo(id: string, reduceMotion: boolean): boolean {
+function jumpTo(id: string): boolean {
   const target = document.getElementById(id);
   if (!target) return false;
-  target.scrollIntoView({ behavior: reduceMotion ? 'instant' : 'smooth', block: 'start' });
+  scrollIntoView(target, { behavior: 'smooth', block: 'start' });
   // Update the URL hash without a second scroll jump.
   history.pushState(null, '', `#${id}`);
   // A heading is not focusable on its own, so it takes tabindex=-1:
@@ -292,9 +295,9 @@ type TocInternals = {
 };
 
 const LEVEL_INDENT: Record<TocItem['level'], string> = {
-  2: 'ps-3',
+  2: 'ps-4',
   3: 'ps-6',
-  4: 'ps-9',
+  4: 'ps-10',
 };
 
 const TocView = React.forwardRef<HTMLElement, TocProps & TocInternals>(
@@ -312,7 +315,6 @@ const TocView = React.forwardRef<HTMLElement, TocProps & TocInternals>(
     },
     ref,
   ) => {
-    const reduceMotion = useReducedMotion();
     const ownSpy = useTocSpy(hostSpy ? [] : items);
     const spy = hostSpy ?? ownSpy;
     const { activeId, sectionProgress } = spy;
@@ -337,15 +339,18 @@ const TocView = React.forwardRef<HTMLElement, TocProps & TocInternals>(
           : undefined;
         const link = item?.querySelector<HTMLElement>('[data-slot="toc-link"]') ?? null;
         if (!link) {
-          track.style.setProperty('--toc-read', '0px');
+          track.style.setProperty('--toc-read', '0');
           track.removeAttribute('data-placed');
           return;
         }
         const top = link.getBoundingClientRect().top - track.getBoundingClientRect().top;
         const height = link.offsetHeight;
+        // Ratios of the rail, so the fill and marker scale (ENG-86) instead of animating height.
+        const rail = track.offsetHeight;
         track.style.setProperty('--toc-y', `${top}px`);
         track.style.setProperty('--toc-h', `${height}px`);
-        track.style.setProperty('--toc-read', `${top + height * sectionProgress}px`);
+        track.style.setProperty('--toc-hr', `${rail > 0 ? height / rail : 0}`);
+        track.style.setProperty('--toc-read', `${rail > 0 ? (top + height * sectionProgress) / rail : 0}`);
         track.setAttribute('data-placed', '');
         // Keep the current entry in view when the rail scrolls on its own.
         const scroller = track.closest<HTMLElement>('[data-toc-scroller]');
@@ -359,9 +364,7 @@ const TocView = React.forwardRef<HTMLElement, TocProps & TocInternals>(
       };
       place();
       // Folds open and close over --duration-medium; follow them.
-      const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(place);
-      observer?.observe(list);
-      return () => observer?.disconnect();
+      return observeResize(list, place);
     }, [activeId, sectionProgress, openSection]);
 
     const handleClick = (event: React.MouseEvent<HTMLAnchorElement>, id: string) => {
@@ -372,7 +375,7 @@ const TocView = React.forwardRef<HTMLElement, TocProps & TocInternals>(
         onPick(id);
         return;
       }
-      jumpTo(id, reduceMotion);
+      jumpTo(id);
       onNavigate?.(id);
     };
 
@@ -388,7 +391,7 @@ const TocView = React.forwardRef<HTMLElement, TocProps & TocInternals>(
         {title ? (
           <p
             data-slot="toc-title"
-            className="text-foreground mb-3 ps-3 text-caption font-medium"
+            className="text-foreground mb-4 ps-4 text-caption font-medium"
           >
             {title}
           </p>
@@ -403,7 +406,7 @@ const TocView = React.forwardRef<HTMLElement, TocProps & TocInternals>(
             data-slot="toc-progress"
             className={cn(
               'bg-foreground/25 pointer-events-none absolute -start-px top-0 w-px',
-              'h-(--toc-read,0px) motion-safe:transition-[height] motion-safe:duration-(--duration-medium) motion-safe:ease-move',
+              'h-full origin-top scale-y-(--toc-read,0) motion-safe:transition-transform motion-safe:duration-(--duration-medium) motion-safe:ease-move',
             )}
           />
           <span
@@ -411,8 +414,8 @@ const TocView = React.forwardRef<HTMLElement, TocProps & TocInternals>(
             data-slot="toc-indicator"
             className={cn(
               'bg-primary pointer-events-none absolute -start-px top-0 w-0.5 rounded-full opacity-0',
-              'h-(--toc-h,0px) translate-y-(--toc-y,0px) group-data-[placed]/toc:opacity-100',
-              'motion-safe:transition-[translate,height,opacity] motion-safe:duration-(--duration-medium) motion-safe:ease-move',
+              'h-full origin-top scale-y-(--toc-hr,0) translate-y-(--toc-y,0px) group-data-[placed]/toc:opacity-100',
+              'motion-safe:transition-[translate,scale,opacity] motion-safe:duration-(--duration-medium) motion-safe:ease-move',
             )}
           />
           <ol ref={listRef} data-slot="toc-list" className="flex flex-col">
@@ -443,7 +446,7 @@ const TocView = React.forwardRef<HTMLElement, TocProps & TocInternals>(
                       data-active={isActive ? '' : undefined}
                       onClick={(event) => handleClick(event, item.id)}
                       className={cn(
-                        'block rounded-sm py-1.5 pe-2 leading-snug',
+                        'block rounded-sm py-2 pe-2 leading-snug',
                         LEVEL_INDENT[item.level],
                         'text-muted-foreground hover:text-foreground motion-safe:transition-colors motion-safe:duration-(--duration-fast)',
                         'focus-visible:ring-ring focus-visible:ring-offset-background focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-hidden',
@@ -498,7 +501,6 @@ export function TocBar({
   className,
   ...rest
 }: TocBarProps) {
-  const reduceMotion = useReducedMotion();
   const spy = useTocSpy(items);
   const [open, setOpen] = React.useState(false);
   const pending = React.useRef<string | null>(null);
@@ -519,7 +521,7 @@ export function TocBar({
     const id = pending.current;
     if (isOpen || !id) return;
     pending.current = null;
-    if (jumpTo(id, reduceMotion)) onNavigate?.(id);
+    if (jumpTo(id)) onNavigate?.(id);
   };
 
   return (
@@ -533,7 +535,7 @@ export function TocBar({
         <DrawerTrigger
           data-slot="toc-bar-trigger"
           className={cn(
-            'group/bar flex min-h-12 w-full items-center gap-3 rounded-md px-1 py-1 text-start',
+            'group/bar flex min-h-12 w-full items-center gap-4 rounded-md px-2 py-2 text-start',
             'focus-visible:ring-ring focus-visible:ring-offset-background focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-hidden',
           )}
         >
@@ -628,7 +630,7 @@ export function TocPopover({
         data-min-viewport={String(MIN_VIEWPORT)}
         className={cn(
           'inline-flex items-center gap-2 rounded-lg border border-border bg-background px-4 py-2 text-ui-sm',
-          'text-foreground hover:bg-accent hover:text-accent-foreground',
+          'text-foreground motion-safe:transition-colors duration-(--duration-fast) hover:bg-accent hover:text-accent-foreground',
           'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
           triggerClassName,
         )}

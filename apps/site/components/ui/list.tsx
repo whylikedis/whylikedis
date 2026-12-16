@@ -1,6 +1,6 @@
 import * as React from 'react';
 
-// @interlace/list v1.0.0 — Interlace design system.
+// @interlace/list v1.0.2 — Interlace design system.
 // Docs, props and live preview: https://ds.interlace.tools/c/list
 // What changed since: https://ds.interlace.tools/c/list#history
 // Generated banner — keep it, the upgrade diff reads this version.
@@ -74,9 +74,9 @@ const MARKER = {
 } as const satisfies Record<ListMarker, string>;
 
 const DENSITY = {
-  compact: 'space-y-1.5',
-  default: 'space-y-3',
-  relaxed: 'space-y-5',
+  compact: 'space-y-2',
+  default: 'space-y-4',
+  relaxed: 'space-y-6',
 } as const;
 
 type ListOwnProps = {

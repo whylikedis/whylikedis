@@ -2,7 +2,7 @@
 
 import * as React from "react";
 
-// @interlace/reveal v1.0.1 — Interlace design system.
+// @interlace/reveal v1.1.0 — Interlace design system.
 // Docs, props and live preview: https://ds.interlace.tools/c/reveal
 // What changed since: https://ds.interlace.tools/c/reveal#history
 // Generated banner — keep it, the upgrade diff reads this version.
@@ -47,6 +47,8 @@ import * as React from "react";
  */
 
 import { cn } from "@/lib/utils";
+import { canObserveIntersection, observeIntersection } from "@/lib/observe";
+import { listen } from "@/lib/events";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { motionEase } from "@/lib/motion-token";
 
@@ -93,17 +95,21 @@ export function Reveal({
   // Before paint: hide the block, so it can arrive instead of flashing.
   React.useLayoutEffect(() => {
     const el = ref.current;
-    if (!el || reduced || typeof el.animate !== "function") return;
-    if (typeof IntersectionObserver === "undefined") return;
+    if (!el) return;
+    // ENG-88: no motion, same end state.
+    if (reduced || typeof el.animate !== "function" || !canObserveIntersection()) {
+      el.dataset.revealed = "true";
+      return;
+    }
     // Once played, a prop change (or a Fast Refresh) never plays it again.
     if (el.dataset.revealed) return;
     el.style.opacity = "0";
 
-    let io: IntersectionObserver | undefined;
+    let stopIo = () => {};
     const reveal = (wait: number) => {
       if (el.dataset.revealed) return;
       el.dataset.revealed = "true";
-      io?.disconnect();
+      stopIo();
       el.style.opacity = "";
       el.animate([FROM[effect], TO[effect]], {
         duration,
@@ -113,19 +119,19 @@ export function Reveal({
       });
     };
     const onFocus = () => reveal(0);
-    el.addEventListener("focusin", onFocus);
+    const offFocus = listen(el, "focusin", onFocus);
 
-    io = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting)) reveal(delay);
+    stopIo = observeIntersection(
+      el,
+      (entry) => {
+        if (entry.isIntersecting) reveal(delay);
       },
       { threshold: Math.min(1, Math.max(0, amount)) },
     );
-    io.observe(el);
 
     return () => {
-      io?.disconnect();
-      el.removeEventListener("focusin", onFocus);
+      stopIo();
+      offFocus();
       el.style.opacity = "";
       for (const a of el.getAnimations?.() ?? []) a.cancel();
     };

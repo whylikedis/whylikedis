@@ -39,6 +39,20 @@
   --wld-primary: #0038b8; /* flag blue: links, headings accents, the brand */
   --primary: var(--wld-primary);
   --primary-foreground: #ffffff;
+  /* Interlace's primary states, kept in flag blue: mixed toward the ink in light and toward the
+     paper in dark (one rule serves both, since --foreground flips). Subtle = the blue tint. */
+  --primary-hover: color-mix(
+    in srgb,
+    var(--wld-primary) 85%,
+    var(--foreground)
+  );
+  --primary-active: color-mix(
+    in srgb,
+    var(--wld-primary) 75%,
+    var(--foreground)
+  );
+  --primary-subtle: var(--secondary);
+  --primary-subtle-foreground: var(--wld-primary);
   --secondary: #e4eaf8; /* blue tint for quiet buttons and bands */
   --secondary-foreground: #1c1b18;
   --muted: #efeae0; /* stone: quiet surfaces, the "other side" panel */

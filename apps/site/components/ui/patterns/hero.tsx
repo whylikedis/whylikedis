@@ -1,6 +1,6 @@
 import * as React from "react";
 
-// @interlace/hero v2.1.0 — Interlace design system.
+// @interlace/hero v2.1.1 — Interlace design system.
 // Docs, props and live preview: https://ds.interlace.tools/c/hero
 // What changed since: https://ds.interlace.tools/c/hero#history
 // Generated banner — keep it, the upgrade diff reads this version.
@@ -122,7 +122,7 @@ export function Hero({
           </Typography>
         ) : null}
         {actions ? (
-          <div className="flex flex-wrap items-center gap-3">{actions}</div>
+          <div className="flex flex-wrap items-center gap-4">{actions}</div>
         ) : null}
       </Stack>
       {media ? (

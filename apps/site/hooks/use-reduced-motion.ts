@@ -1,8 +1,8 @@
 'use client';
 
-import { useCallback, useSyncExternalStore } from 'react';
+import { useMediaQuery } from '@/lib/media-query';
 
-// @interlace/use-reduced-motion v3.0.0 — Interlace design system.
+// @interlace/use-reduced-motion v3.1.0 — Interlace design system.
 // Docs, props and live preview: https://ds.interlace.tools/c/use-reduced-motion
 // What changed since: https://ds.interlace.tools/c/use-reduced-motion#history
 // Generated banner — keep it, the upgrade diff reads this version.
@@ -52,25 +52,7 @@ const QUERY = '(prefers-reduced-motion: reduce)';
  * ```
  */
 export function useReducedMotion(): boolean {
-  const subscribe = useCallback((onChange: () => void) => {
-    // `matchMedia` is absent in jsdom without a shim and in any non-browser
-    // runtime. A no-op unsubscribe leaves the store at the server snapshot
-    // rather than throwing — the same failure mode as the effect-based hook,
-    // minus the crash.
-    if (typeof window === 'undefined' || !window.matchMedia) return () => {};
-    const mql = window.matchMedia(QUERY);
-    mql.addEventListener('change', onChange);
-    return () => mql.removeEventListener('change', onChange);
-  }, []);
-
-  const getSnapshot = useCallback(() => {
-    if (typeof window === 'undefined' || !window.matchMedia) return false;
-    return window.matchMedia(QUERY).matches;
-  }, []);
-
-  // The server cannot know the preference. `false` is the only honest answer,
-  // and it is why the hydration frame above is unavoidable.
-  const getServerSnapshot = useCallback(() => false, []);
-
-  return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  // The server cannot know the preference, so its snapshot is `false` — the
+  // reason the hydration frame above is unavoidable.
+  return useMediaQuery(QUERY);
 }

@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 
-// @interlace/podium v1.1.1 — Interlace design system.
+// @interlace/podium v1.2.2 — Interlace design system.
 // Docs, props and live preview: https://ds.interlace.tools/c/podium
 // What changed since: https://ds.interlace.tools/c/podium#history
 // Generated banner — keep it, the upgrade diff reads this version.
@@ -56,8 +56,9 @@ import * as React from 'react';
 
 import { Celebrate } from '@/components/ui/effects/celebrate';
 import { cn } from '@/lib/utils';
+import { after } from '@/lib/timers';
 import { useReducedMotion } from '@/hooks/use-reduced-motion';
-import { motionEase } from '@/lib/motion-token';
+import { motionDuration, motionEase } from '@/lib/motion-token';
 import { rankEntries, type LeaderboardEntry, type RankedEntry } from '@/components/ui/games/leaderboard-model';
 
 export const MIN_VIEWPORT = 320 as const;
@@ -153,7 +154,7 @@ function Podium({
       if (step && typeof step.animate === 'function') {
         running.push(
           step.animate([{ transform: 'scaleY(0)' }, { transform: 'scaleY(1)' }], {
-            duration: 500,
+            duration: motionDuration(step, 'slow'),
             delay: Math.max(0, delay),
             easing: motionEase(step, 'enter'),
             fill: 'backwards',
@@ -166,7 +167,7 @@ function Podium({
             // Movement only: a fading name or score would dip below text contrast.
             [{ transform: 'translateY(0.5rem)' }, { transform: 'translateY(0)' }],
             {
-              duration: 300,
+              duration: motionDuration(label, 'medium'),
               delay: Math.max(0, delay) + 350,
               easing: motionEase(label, 'enter'),
               fill: 'backwards',
@@ -175,9 +176,9 @@ function Podium({
         );
       }
     });
-    const t = setTimeout(() => setCheer((c) => c + 1), (items.length - 1) * GAP + 650);
+    const cancelCheer = after((items.length - 1) * GAP + 650, () => setCheer((c) => c + 1));
     return () => {
-      clearTimeout(t);
+      cancelCheer();
       running.forEach((a) => a.cancel());
     };
   }, [animate, reduced, play]);
@@ -206,8 +207,8 @@ function Podium({
               data-current={current ? '' : undefined}
               className={cn('row-start-1 flex min-w-0 flex-col items-center gap-2 text-center', s.col)}
             >
-              <span data-slot="podium-label" className="flex w-full min-w-0 flex-col items-center gap-0.5">
-                <span data-slot="podium-name" className={cn('w-full truncate font-semibold', i === 0 && 'text-lg')}>
+              <span data-slot="podium-label" className="flex w-full min-w-0 flex-col items-center gap-2">
+                <span data-slot="podium-name" className={cn('w-full wrap-anywhere font-semibold', i === 0 && 'text-lg')}>
                   {e.name}
                 </span>
                 {current ? (
@@ -222,7 +223,7 @@ function Podium({
               <span
                 data-slot="podium-step"
                 className={cn(
-                  'flex w-full origin-bottom items-start justify-center rounded-t-lg pt-3 text-xl font-semibold',
+                  'flex w-full origin-bottom items-start justify-center rounded-t-lg pt-4 text-xl font-semibold',
                   s.height,
                   s.tone,
                 )}
@@ -251,10 +252,12 @@ function Podium({
               <li
                 key={e.id}
                 data-current={current ? '' : undefined}
-                className={cn('flex items-center gap-3 px-3 py-2.5', current && 'bg-primary/8')}
+                className={cn('flex items-center gap-4 px-4 py-2', current && 'bg-primary/8')}
               >
                 <span className="text-muted-foreground w-10 shrink-0 tabular-nums">{place(e.rank)}</span>
-                <span className={cn('min-w-0 flex-1 truncate', current && 'font-semibold')}>{e.name}</span>
+                <span data-slot="podium-rest-name" className={cn('min-w-0 flex-1 wrap-anywhere', current && 'font-semibold')}>
+                  {e.name}
+                </span>
                 {current ? (
                   <span className="border-primary text-primary shrink-0 rounded-full border px-2 text-xs leading-5 font-semibold">
                     {you}

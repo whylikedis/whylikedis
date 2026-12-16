@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 
-// @interlace/error-fallback v1.0.1 — Interlace design system.
+// @interlace/error-fallback v1.0.2 — Interlace design system.
 // Docs, props and live preview: https://ds.interlace.tools/c/error-fallback
 // What changed since: https://ds.interlace.tools/c/error-fallback#history
 // Generated banner — keep it, the upgrade diff reads this version.
@@ -198,7 +198,7 @@ function ErrorFallback({
       {onRetry !== undefined || onBack !== undefined ? (
         <div
           data-slot="error-fallback-actions"
-          className="flex flex-col gap-3 @xs:flex-row @xs:flex-wrap"
+          className="flex flex-col gap-4 @xs:flex-row @xs:flex-wrap"
         >
           {onRetry !== undefined ? (
             <Button variant="default" onClick={() => onRetry()} className="w-full @xs:w-auto">

@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 
-// @interlace/dialogue-stepper v2.1.1 — Interlace design system.
+// @interlace/dialogue-stepper v2.2.1 — Interlace design system.
 // Docs, props and live preview: https://ds.interlace.tools/c/dialogue-stepper
 // What changed since: https://ds.interlace.tools/c/dialogue-stepper#history
 // Generated banner — keep it, the upgrade diff reads this version.
@@ -96,6 +96,7 @@ import * as React from 'react';
  */
 
 import { cn } from '@/lib/utils';
+import { scrollIntoView } from '@/lib/scroll';
 import { Dialogue, DialogueSuggestions } from '@/components/ui/patterns/dialogue';
 
 export const MIN_VIEWPORT = 320 as const;
@@ -206,6 +207,12 @@ function DialogueStepper({
     (firstChoice ?? backRef.current)?.focus();
   }, [path, mode]);
 
+  // Showing every step pushes the controls down; keep the one the reader is on in view.
+  React.useEffect(() => {
+    const active = document.activeElement;
+    if (active && rootRef.current?.contains(active)) scrollIntoView(active, { block: 'nearest' });
+  }, [mode]);
+
   React.useEffect(() => {
     // A DialogueChoices child of a server component cannot be recognised,
     // so it lands in the step's list of turns.
@@ -228,7 +235,7 @@ function DialogueStepper({
   const ctx = React.useMemo<Ctx>(() => ({ mode, path, speakers, choose }), [mode, path, speakers, choose]);
 
   const control =
-    'text-muted-foreground hover:text-foreground focus-visible:ring-ring inline-flex min-h-control items-center rounded-full px-3 text-sm font-medium underline-offset-4 transition-[color,box-shadow] duration-(--duration-fast) focus-visible:outline-hidden hover:underline focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50';
+    'text-muted-foreground hover:text-foreground focus-visible:ring-ring inline-flex min-h-control items-center rounded-full px-4 text-sm font-medium underline-offset-4 transition-[color,box-shadow,scale] duration-(--duration-fast) focus-visible:outline-hidden hover:underline focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 motion-safe:active:scale-[0.97]';
 
   return (
     <StepperContext.Provider value={ctx}>
@@ -241,13 +248,17 @@ function DialogueStepper({
         {...props}
       >
         {ordered}
-        <div data-slot="dialogue-stepper-controls" className="flex flex-wrap items-center gap-1 border-t pt-3">
+        <div data-slot="dialogue-stepper-controls" className="flex flex-wrap items-center gap-2 border-t pt-4">
           <button
             ref={backRef}
             type="button"
             className={control}
             disabled={mode !== 'step' || path.length < 2}
-            onClick={() => setPath((current) => current.slice(0, -1))}
+            onClick={() => {
+              // Back turns itself off on the first step: hand focus to that step's choice.
+              if (path.length === 2) pendingFocus.current = start;
+              setPath((current) => current.slice(0, -1));
+            }}
           >
             {labels.back}
           </button>
@@ -264,6 +275,8 @@ function DialogueStepper({
             className={control}
             disabled={mode === 'step' && path.length < 2}
             onClick={() => {
+              // Start over turns itself off: hand focus to the first step's choice.
+              pendingFocus.current = start;
               setMode('step');
               setPath([start]);
             }}
@@ -315,7 +328,7 @@ function DialogueStep({ id, choices, className, children, ...props }: DialogueSt
         data-step={id}
         data-state={state}
         className={cn(
-          'flex flex-col gap-3',
+          'flex flex-col gap-4',
           // A class, not the hidden attribute: the no-JS style must win.
           state === 'pending' && 'hidden',
           // A step the reader just revealed fades and rises in; never the first.
@@ -351,7 +364,7 @@ type DialogueChoiceProps = Omit<React.ComponentProps<'button'>, 'type'> & {
 };
 
 const CHOICE =
-  'border-primary text-primary hover:bg-primary/10 focus-visible:ring-ring inline-flex min-h-control items-center rounded-full border-2 px-4 py-1.5 text-sm font-semibold transition-[background-color,box-shadow,scale] duration-(--duration-fast) ease-enter focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-safe:active:scale-[0.97]';
+  'border-primary text-primary hover:bg-primary/10 focus-visible:ring-ring inline-flex min-h-control items-center rounded-full border-2 px-4 py-2 text-sm font-semibold transition-[background-color,box-shadow,scale] duration-(--duration-fast) ease-enter focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-safe:active:scale-[0.97]';
 
 function DialogueChoice({ next, className, onClick, ...props }: DialogueChoiceProps) {
   const { choose } = useStepper('DialogueChoice');

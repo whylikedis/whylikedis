@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 
-// @interlace/tally-bars v1.0.1 — Interlace design system.
+// @interlace/tally-bars v1.0.3 — Interlace design system.
 // Docs, props and live preview: https://ds.interlace.tools/c/tally-bars
 // What changed since: https://ds.interlace.tools/c/tally-bars#history
 // Generated banner — keep it, the upgrade diff reads this version.
@@ -121,10 +121,10 @@ function TallyBars({
     <div
       data-slot="tally-bars"
       data-min-viewport={String(MIN_VIEWPORT)}
-      className={cn('grid gap-3', className)}
+      className={cn('grid gap-4', className)}
       {...props}
     >
-      <ol ref={listRef} data-slot="tally-bars-list" className="grid gap-3">
+      <ol ref={listRef} data-slot="tally-bars-list" className="grid gap-4">
         {rows.map((row) => {
           const mark = marks?.[row.id];
           return (
@@ -134,18 +134,18 @@ function TallyBars({
               data-mine={row.mine ? '' : undefined}
               data-leading={row.leading ? '' : undefined}
               data-mark={mark}
-              className="grid grid-cols-[1fr_auto] items-baseline gap-x-3 gap-y-1.5"
+              className="grid grid-cols-[1fr_auto] items-baseline gap-x-4 gap-y-2"
             >
               <span data-slot="tally-bars-label" className={cn('min-w-0 text-sm', row.mine && 'font-semibold')}>
                 {optionLabels[row.id] ?? row.id}
                 {mark === 'correct' ? (
-                  <span className="text-success ms-2 inline-flex items-center gap-1 text-xs font-semibold whitespace-nowrap">
+                  <span className="text-success ms-2 inline-flex items-center gap-2 text-xs font-semibold whitespace-nowrap">
                     <Check aria-hidden className="size-3.5" strokeWidth={3} />
                     {labels?.correct ?? 'Right answer'}
                   </span>
                 ) : null}
                 {row.mine ? (
-                  <span className="text-muted-foreground ms-2 inline-flex items-center gap-1 text-xs font-semibold whitespace-nowrap">
+                  <span className="text-muted-foreground ms-2 inline-flex items-center gap-2 text-xs font-semibold whitespace-nowrap">
                     {mark === 'wrong' ? <X aria-hidden className="size-3.5" strokeWidth={3} /> : null}
                     {labels?.mine ?? 'Your answer'}
                   </span>

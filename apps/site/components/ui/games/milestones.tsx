@@ -1,6 +1,6 @@
 import * as React from 'react';
 
-// @interlace/milestones v1.1.0 — Interlace design system.
+// @interlace/milestones v1.1.1 — Interlace design system.
 // Docs, props and live preview: https://ds.interlace.tools/c/milestones
 // What changed since: https://ds.interlace.tools/c/milestones#history
 // Generated banner — keep it, the upgrade diff reads this version.
@@ -119,13 +119,13 @@ function Milestones({
     <div
       data-slot="milestones"
       data-min-viewport={String(MIN_VIEWPORT)}
-      className={cn('grid gap-3', className)}
+      className={cn('grid gap-4', className)}
       {...props}
     >
       <ol
         data-slot="milestones-list"
         aria-label={labels?.list ?? 'Milestones'}
-        className="flex flex-wrap gap-x-3 gap-y-2"
+        className="flex flex-wrap gap-x-4 gap-y-2"
       >
         {shown.map((s) => {
           const state: MilestoneState = s <= value ? 'reached' : s === next ? 'next' : 'ahead';
@@ -135,7 +135,7 @@ function Milestones({
               data-slot="milestone"
               data-state={state}
               aria-current={state === 'next' ? 'step' : undefined}
-              className="grid w-14 justify-items-center gap-1 text-center"
+              className="grid w-14 justify-items-center gap-2 text-center"
             >
               <span
                 aria-hidden

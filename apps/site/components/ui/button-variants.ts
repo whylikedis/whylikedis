@@ -1,6 +1,6 @@
 import { cva, type VariantProps } from 'class-variance-authority';
 
-// @interlace/button-variants v3.5.1 — Interlace design system.
+// @interlace/button-variants v3.5.3 — Interlace design system.
 // Docs, props and live preview: https://ds.interlace.tools/c/button-variants
 // What changed since: https://ds.interlace.tools/c/button-variants#history
 // Generated banner — keep it, the upgrade diff reads this version.
@@ -128,9 +128,9 @@ const buttonVariants = cva(
         link: 'underline underline-offset-4 decoration-from-font hover:decoration-2 motion-safe:active:scale-100',
       },
       size: {
-        default: 'h-control px-4 py-2 has-[>svg]:px-3',
-        xs: "h-control-xs gap-1 rounded-lg px-2 text-xs has-[>svg]:px-1.5 [&_svg:not([class*='size-'])]:size-3",
-        sm: 'h-control-sm rounded-lg gap-1.5 px-3 has-[>svg]:px-2.5',
+        default: 'h-control px-4 py-2 has-[>svg]:px-4',
+        xs: "h-control-xs gap-2 rounded-lg px-2 text-xs has-[>svg]:px-2 [&_svg:not([class*='size-'])]:size-3",
+        sm: 'h-control-sm rounded-lg gap-2 px-4 has-[>svg]:px-2',
         lg: 'h-control-lg rounded-lg px-6 has-[>svg]:px-4',
         icon: 'size-control',
         'icon-xs': "size-control-xs rounded-lg [&_svg:not([class*='size-'])]:size-3",
