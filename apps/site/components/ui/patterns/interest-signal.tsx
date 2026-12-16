@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 
-// @interlace/interest-signal v1.1.1 — Interlace design system.
+// @interlace/interest-signal v1.2.2 — Interlace design system.
 // Docs, props and live preview: https://ds.interlace.tools/c/interest-signal
 // What changed since: https://ds.interlace.tools/c/interest-signal#history
 // Generated banner — keep it, the upgrade diff reads this version.
@@ -128,7 +128,7 @@ function InterestSignal({
     pressedHere.current = false;
     const el = iconRef.current;
     if (reduced || !el || typeof el.animate !== 'function') return;
-    el.animate([{ transform: 'scale(0.5)' }, { transform: 'scale(1)' }], { duration: 200, easing: motionEase(el, 'enter') });
+    el.animate([{ transform: 'scale(0.5)' }, { transform: 'scale(1)' }], { duration: motionDuration(el, 'medium'), easing: motionEase(el, 'enter') });
   }, [pressed, reduced]);
 
   const toggle = () => {
@@ -146,7 +146,7 @@ function InterestSignal({
       data-slot="interest-signal"
       data-state={pressed ? 'pressed' : 'idle'}
       data-min-viewport={String(MIN_VIEWPORT)}
-      className={cn('flex flex-wrap items-center gap-x-3 gap-y-2', className)}
+      className={cn('flex flex-wrap items-center gap-x-4 gap-y-2', className)}
       {...props}
     >
       <Button
@@ -283,14 +283,14 @@ function InterestBoard({
         </Heading>
       ) : null}
       {rows.length ? (
-        <ol ref={listRef} data-slot="interest-board-list" className="grid gap-3">
+        <ol ref={listRef} data-slot="interest-board-list" className="grid gap-4">
           {rows.map((r) => (
             <li
               key={r.id}
               data-slot="interest-board-row"
               data-rank={r.rank}
               data-mine={r.mine ? '' : undefined}
-              className="grid grid-cols-[1fr_auto] items-baseline gap-x-3 gap-y-1.5"
+              className="grid grid-cols-[1fr_auto] items-baseline gap-x-4 gap-y-2"
             >
               <span data-slot="interest-board-label" className="min-w-0 font-medium text-pretty">
                 {labelOf.get(r.id)}

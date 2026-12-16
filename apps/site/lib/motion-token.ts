@@ -4,7 +4,7 @@ const EASE = {
   move: 'cubic-bezier(0.65, 0, 0.35, 1)',
 } as const;
 
-const DURATION = { fast: 100, base: 150, medium: 250, slow: 400 } as const;
+const DURATION = { fast: 100, base: 150, medium: 250, slow: 400, trail: 1600, ambient: 6000 } as const;
 
 export type MotionEase = keyof typeof EASE;
 export type MotionDuration = keyof typeof DURATION;
@@ -36,7 +36,7 @@ export function motionDuration(el: Element, name: MotionDuration): number {
  * loads or where no token is defined.
  */
 
-// @interlace/motion-token v1.0.0 — Interlace design system.
+// @interlace/motion-token v1.2.0 — Interlace design system.
 // Docs, props and live preview: https://ds.interlace.tools/c/motion-token
 // What changed since: https://ds.interlace.tools/c/motion-token#history
 // Generated banner — keep it, the upgrade diff reads this version.

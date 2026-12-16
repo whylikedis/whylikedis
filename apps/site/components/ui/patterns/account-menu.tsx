@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 
-// @interlace/account-menu v1.0.2 — Interlace design system.
+// @interlace/account-menu v1.0.4 — Interlace design system.
 // Docs, props and live preview: https://ds.interlace.tools/c/account-menu
 // What changed since: https://ds.interlace.tools/c/account-menu#history
 // Generated banner — keep it, the upgrade diff reads this version.
@@ -115,10 +115,12 @@ export type { Account, AccountState };
 export const MIN_VIEWPORT = 320 as const;
 
 /**
- * A floor for the root's width, under the invisible Sign in copy that sets it. An app that wants
+ * A floor for the root's width, under the invisible Sign in copy that sets it. It is 0 because
+ * that copy already makes the root as wide as Sign in at its own label; a floor above it only
+ * widened the bar (72px for a 61px button was 11px a phone could not spare). An app that wants
  * more room sets `--account-menu-room` on the control or above it.
  */
-const DEFAULT_ROOM = '4.5rem';
+const DEFAULT_ROOM = '0px';
 
 export interface AccountMenuLink {
   label: string;
@@ -304,7 +306,7 @@ function SignedIn({
           ref={triggerRef}
           data-slot="account-menu-trigger"
           aria-label={labels.menu(name)}
-          className="relative rounded-full focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background after:absolute after:-inset-1 after:rounded-full after:content-['']"
+          className="relative rounded-full focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background after:absolute after:-inset-2 after:rounded-full after:content-['']"
         >
           <Avatar className="size-control">
             {account.imageUrl ? <AvatarImage src={account.imageUrl} alt="" referrerPolicy="no-referrer" /> : null}

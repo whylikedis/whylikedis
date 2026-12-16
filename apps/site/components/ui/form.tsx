@@ -1,6 +1,6 @@
 import * as React from 'react';
 
-// @interlace/form v1.1.0 — Interlace design system.
+// @interlace/form v1.1.1 — Interlace design system.
 // Docs, props and live preview: https://ds.interlace.tools/c/form
 // What changed since: https://ds.interlace.tools/c/form#history
 // Generated banner — keep it, the upgrade diff reads this version.
@@ -162,7 +162,7 @@ const FieldLabel = React.forwardRef<
       ref={ref}
       data-slot="field-label"
       className={cn(
-        'block font-body text-ui font-medium leading-none',
+        'block font-body text-ui font-medium leading-snug',
         className,
       )}
       {...props}

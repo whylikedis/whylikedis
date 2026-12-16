@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 
-// @interlace/join-code v1.5.0 — Interlace design system.
+// @interlace/join-code v1.5.8 — Interlace design system.
 // Docs, props and live preview: https://ds.interlace.tools/c/join-code
 // What changed since: https://ds.interlace.tools/c/join-code#history
 // Generated banner — keep it, the upgrade diff reads this version.
@@ -62,6 +62,8 @@ import * as React from 'react';
 import { Check, Copy } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
+import { copyText } from '@/lib/clipboard';
+import { after, useTimeout } from '@/lib/timers';
 import { Button } from '@/components/ui/button';
 import { QrCode } from '@/components/ui/games/qr-code';
 import { formatJoinCode } from '@/components/ui/games/room-model';
@@ -124,8 +126,7 @@ function useMinutesLeft(target: number | null | undefined, now: () => number): n
     if (!has || ms <= 0) return;
     // Wake at the next whole-minute boundary, or when the code runs out.
     const wait = ms % 60_000 || 60_000;
-    const t = setTimeout(() => tick((n) => n + 1), Math.min(wait, ms));
-    return () => clearTimeout(t);
+    return after(Math.min(wait, ms), () => tick((n) => n + 1));
   });
   if (!has) return null;
   return ms > 0 ? Math.ceil(ms / 60_000) : -1;
@@ -156,24 +157,22 @@ function JoinCode({
   const expired = minutes !== null && minutes < 0;
   const [copied, setCopied] = React.useState(false);
   const [status, setStatus] = React.useState('');
-  const timer = React.useRef<ReturnType<typeof setTimeout>>(undefined);
-  React.useEffect(() => () => clearTimeout(timer.current), []);
+  const timer = useTimeout();
 
   const place = where ?? hostOf(href);
   const spelled = Array.from(code).join(' ');
   const s = SIZE[size];
 
   const copy = async () => {
-    clearTimeout(timer.current);
-    try {
-      await navigator.clipboard.writeText(href);
+    timer.clear();
+    if (await copyText(href)) {
       setCopied(true);
       setStatus(labels?.copied ?? 'Link copied.');
-    } catch {
+    } else {
       setCopied(false);
       setStatus(labels?.copyFailed ?? 'Copy failed. Select the address and copy it.');
     }
-    timer.current = setTimeout(() => {
+    timer.set(() => {
       setCopied(false);
       setStatus('');
     }, 2400);
@@ -188,7 +187,7 @@ function JoinCode({
       className={cn('@container', className)}
       {...props}
     >
-      <div className="flex flex-col items-center gap-5 text-center @md:flex-row @md:items-center @md:gap-8 @md:text-start">
+      <div className="flex flex-col items-center gap-6 text-center @md:flex-row @md:items-center @md:gap-8 @md:text-start">
         {expired ? null : (
           <QrCode
             data-slot="join-code-qr"

@@ -2,7 +2,7 @@
 
 import * as React from "react";
 
-// @interlace/flip-card v1.2.0 — Interlace design system.
+// @interlace/flip-card v1.3.1 — Interlace design system.
 // Docs, props and live preview: https://ds.interlace.tools/c/flip-card
 // What changed since: https://ds.interlace.tools/c/flip-card#history
 // Generated banner — keep it, the upgrade diff reads this version.
@@ -62,6 +62,7 @@ import * as React from "react";
  */
 
 import { cn } from "@/lib/utils";
+import { after } from "@/lib/timers";
 
 export const MIN_VIEWPORT = 320 as const;
 
@@ -85,7 +86,7 @@ const FACE =
   "bg-card text-card-foreground border-border relative col-start-1 row-start-1 flex flex-col rounded-xl border p-6 backface-hidden";
 
 const TOGGLE =
-  "text-primary focus-visible:outline-ring mt-auto inline-flex min-h-11 items-center gap-1.5 self-start pt-4 text-sm font-semibold underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 noscript:hidden";
+  "text-primary focus-visible:outline-ring mt-auto inline-flex min-h-11 items-center gap-2 self-start pt-4 text-sm font-semibold underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 noscript:hidden motion-safe:transition-[color,background-color,scale] duration-(--duration-fast) ease-(--ease-move) motion-safe:active:scale-[0.97]";
 
 function FlipCard({
   front,
@@ -116,9 +117,9 @@ function FlipCard({
     pendingFocus.current = next;
     if (flippedProp === undefined) setUncontrolled(next);
     onFlippedChange?.(next);
-    setTimeout(() => {
+    after(0, () => {
       pendingFocus.current = null;
-    }, 0);
+    });
   };
 
   // After a turn, focus follows to the face now showing.
@@ -150,7 +151,7 @@ function FlipCard({
           "relative grid h-full transform-3d",
           "motion-safe:transition-transform motion-safe:duration-(--duration-slow) motion-safe:ease-move",
           "motion-safe:group-data-flipped/flip:rotate-y-180",
-          "noscript:gap-3 noscript:transform-none",
+          "noscript:gap-4 noscript:transform-none",
         )}
       >
         <div

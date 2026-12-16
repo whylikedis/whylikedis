@@ -1,6 +1,6 @@
 import * as React from 'react';
 
-// @interlace/tag v1.4.1 — Interlace design system.
+// @interlace/tag v1.4.3 — Interlace design system.
 // Docs, props and live preview: https://ds.interlace.tools/c/tag
 // What changed since: https://ds.interlace.tools/c/tag#history
 // Generated banner — keep it, the upgrade diff reads this version.
@@ -75,7 +75,7 @@ const tagVariants = cva(
     // The chip stays small; an invisible pad takes the tap, at least
     // --spacing-target (24px, or 44px under data-density="comfortable").
     "after:absolute after:top-1/2 after:left-1/2 after:min-h-target after:min-w-target after:size-full after:-translate-x-1/2 after:-translate-y-1/2 after:content-['']",
-    'px-2.5 py-0.5 text-xs',
+    'px-2 py-2 text-xs',
     'transition-colors',
     // Brand-accent hover lift (only on the interactive surface).
     'hover:border-primary/60',

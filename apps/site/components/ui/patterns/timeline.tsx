@@ -1,6 +1,6 @@
 import * as React from "react";
 
-// @interlace/timeline v1.1.0 — Interlace design system.
+// @interlace/timeline v1.1.2 — Interlace design system.
 // Docs, props and live preview: https://ds.interlace.tools/c/timeline
 // What changed since: https://ds.interlace.tools/c/timeline#history
 // Generated banner — keep it, the upgrade diff reads this version.
@@ -93,7 +93,7 @@ function Timeline({
         data-slot="timeline-list"
         data-orientation={orientation}
         className={cn(
-          "relative grid gap-1.5",
+          "relative grid gap-2",
           // The rule: down the dots' centre line, then across it.
           "before:border-primary before:absolute before:inset-y-0 before:start-2 before:border-s-[3px] before:content-['']",
           // Rows of columns at least 13rem wide, wrapping when more do not fit.
@@ -139,10 +139,10 @@ function TimelineItem({
       data-slot="timeline-item"
       data-marker={marker}
       className={cn(
-        "relative min-w-0 ps-9 pb-5",
+        "relative min-w-0 ps-10 pb-6",
         "@3xl/timeline:ps-0 @3xl/timeline:pt-10 @3xl/timeline:pb-0",
         // This item's stretch of the rule, reaching across the gap to the next.
-        "@3xl/timeline:after:border-primary @3xl/timeline:after:absolute @3xl/timeline:after:start-0 @3xl/timeline:after:-end-4 @3xl/timeline:after:top-[0.9375rem] @3xl/timeline:after:border-t-[3px] @3xl/timeline:after:content-['']",
+        "@3xl/timeline:after:border-primary @3xl/timeline:after:absolute @3xl/timeline:after:start-0 @3xl/timeline:after:-end-4 @3xl/timeline:after:top-4 @3xl/timeline:after:border-t-[3px] @3xl/timeline:after:content-['']",
         "@3xl/timeline:last:after:end-0",
         className,
       )}
@@ -152,8 +152,8 @@ function TimelineItem({
         aria-hidden
         data-slot="timeline-dot"
         className={cn(
-          "absolute start-px top-1 z-raised size-[1.125rem] rounded-full border-4",
-          "@3xl/timeline:top-[0.4375rem] @3xl/timeline:start-0",
+          "absolute start-px top-2 z-raised size-[1.125rem] rounded-full border-4",
+          "@3xl/timeline:top-2 @3xl/timeline:start-0",
           DOT[marker],
         )}
       />
@@ -164,7 +164,7 @@ function TimelineItem({
         {date}
       </p>
       {title ? (
-        <p data-slot="timeline-title" className="mt-1.5 text-sm font-bold">
+        <p data-slot="timeline-title" className="mt-2 text-sm font-bold">
           {title}
         </p>
       ) : null}

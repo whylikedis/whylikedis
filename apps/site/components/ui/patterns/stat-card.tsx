@@ -1,6 +1,6 @@
 import * as React from "react";
 
-// @interlace/stat-card v3.2.0 — Interlace design system.
+// @interlace/stat-card v3.2.1 — Interlace design system.
 // Docs, props and live preview: https://ds.interlace.tools/c/stat-card
 // What changed since: https://ds.interlace.tools/c/stat-card#history
 // Generated banner — keep it, the upgrade diff reads this version.
@@ -74,7 +74,7 @@ const statCardVariants = cva("flex flex-col gap-2", {
      * sits: on `bg-primary` the number and label are `primary-foreground`.
      */
     surface: {
-      card: "border-border bg-card text-card-foreground rounded-xl border p-5",
+      card: "border-border bg-card text-card-foreground rounded-xl border p-6",
       plain: "border-t border-current/25 pt-4",
     },
     tone: {

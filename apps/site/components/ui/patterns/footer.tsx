@@ -1,6 +1,6 @@
 import * as React from 'react';
 
-// @interlace/footer v2.3.1 — Interlace design system.
+// @interlace/footer v2.3.2 — Interlace design system.
 // Docs, props and live preview: https://ds.interlace.tools/c/footer
 // What changed since: https://ds.interlace.tools/c/footer#history
 // Generated banner — keep it, the upgrade diff reads this version.
@@ -146,7 +146,7 @@ function Footer({
             )}
           >
             {brand || tagline ? (
-              <div data-slot="footer-brand" className="col-span-2 flex flex-col gap-3 md:col-span-1">
+              <div data-slot="footer-brand" className="col-span-2 flex flex-col gap-4 md:col-span-1">
                 {brand}
                 {tagline ? (
                   <p data-slot="footer-tagline" className="text-muted-foreground max-w-prose text-sm text-pretty">
@@ -160,7 +160,7 @@ function Footer({
                 <h2 className="font-body text-ui font-semibold mb-4">
                   {group.title}
                 </h2>
-                <ul className="flex flex-col gap-1 text-sm">
+                <ul className="flex flex-col gap-2 text-sm">
                   {group.links.map((link) => (
                     <li key={link.href}>
                       {link.external ? (

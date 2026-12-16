@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 
-// @interlace/otp-field v1.1.2 — Interlace design system.
+// @interlace/otp-field v1.1.3 — Interlace design system.
 // Docs, props and live preview: https://ds.interlace.tools/c/otp-field
 // What changed since: https://ds.interlace.tools/c/otp-field#history
 // Generated banner — keep it, the upgrade diff reads this version.
@@ -107,7 +107,7 @@ function OtpField({
         <OTPField.Separator
           key={`sep-${i}`}
           data-slot="otp-field-separator"
-          className="bg-muted-foreground/60 mx-1 h-0.5 w-3 shrink-0 rounded-full"
+          className="bg-muted-foreground/60 mx-2 h-0.5 w-3 shrink-0 rounded-full"
         />,
       );
     }

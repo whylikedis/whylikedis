@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 
-// @interlace/answer-pad v1.0.1 — Interlace design system.
+// @interlace/answer-pad v1.3.1 — Interlace design system.
 // Docs, props and live preview: https://ds.interlace.tools/c/answer-pad
 // What changed since: https://ds.interlace.tools/c/answer-pad#history
 // Generated banner — keep it, the upgrade diff reads this version.
@@ -73,7 +73,7 @@ import { Check, X } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
 import { useReducedMotion } from '@/hooks/use-reduced-motion';
-import { motionEase } from '@/lib/motion-token';
+import { motionDuration, motionEase } from '@/lib/motion-token';
 
 export const MIN_VIEWPORT = 320 as const;
 
@@ -201,7 +201,7 @@ function AnswerPad({
     const hit = correct ? tiles.current.get(correct) : undefined;
     if (hit && typeof hit.animate === 'function')
       hit.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.04)', offset: 0.45 }, { transform: 'scale(1)' }], {
-        duration: 420,
+        duration: motionDuration(hit, 'slow'),
         easing: motionEase(hit, 'enter'),
       });
     const chip = hit?.querySelector<HTMLElement>('[data-slot="answer-pad-points"]');
@@ -212,7 +212,7 @@ function AnswerPad({
           { transform: 'translateY(-4px) scale(1.08)', offset: 0.6 },
           { transform: 'translateY(0) scale(1)' },
         ],
-        { duration: 560, delay: 160, easing: motionEase(chip, 'enter'), fill: 'backwards' },
+        { duration: motionDuration(chip, 'slow'), delay: 160, easing: motionEase(chip, 'enter'), fill: 'backwards' },
       );
     const miss = value !== null && value !== correct ? tiles.current.get(value) : undefined;
     if (miss && typeof miss.animate === 'function')
@@ -223,7 +223,7 @@ function AnswerPad({
           { transform: 'translateX(3px)', offset: 0.65 },
           { transform: 'translateX(0)' },
         ],
-        { duration: 320, easing: 'ease-out' },
+        { duration: motionDuration(miss, 'medium'), easing: motionEase(miss, 'enter') },
       );
   }, [revealed, correct, value, reduced]);
 
@@ -262,7 +262,7 @@ function AnswerPad({
         aria-labelledby={prompt ? promptId : undefined}
         aria-label={prompt ? undefined : (labels?.group ?? 'Your answer')}
         data-slot="answer-pad-choices"
-        className={cn('grid gap-3', display === 'keys' ? 'grid-cols-2' : 'grid-cols-1 @md:grid-cols-2')}
+        className={cn('grid gap-4', display === 'keys' ? 'grid-cols-2' : 'grid-cols-1 @md:grid-cols-2')}
       >
         {choices.map((c, i) => {
           const key = choiceKey(i);
@@ -293,11 +293,11 @@ function AnswerPad({
               aria-disabled={!open || undefined}
               onClick={() => pick(c.id)}
               className={cn(
-                'relative flex items-center gap-3 rounded-lg border-2 px-4 py-3 text-start text-base font-medium',
+                'relative flex items-center gap-4 rounded-lg border-2 px-4 py-4 text-start text-base font-medium',
                 display === 'keys' ? 'min-h-24 justify-center' : 'min-h-16',
                 'bg-card text-card-foreground border-border',
                 'focus-visible:outline-ring outline-offset-2 focus-visible:outline-2',
-                'motion-safe:transition-[transform,background-color,border-color,opacity] motion-safe:duration-(--duration-fast)',
+                'motion-safe:transition-[transform,background-color,border-color,opacity,scale] motion-safe:duration-(--duration-fast)',
                 open && 'hover:bg-accent hover:border-primary cursor-pointer motion-safe:active:scale-[0.97]',
                 !open && 'cursor-default',
                 mark === 'picked' && 'border-primary bg-primary/10 motion-safe:-translate-y-0.5',
@@ -344,7 +344,7 @@ function AnswerPad({
                 <span
                   aria-hidden
                   data-slot="answer-pad-points"
-                  className="bg-success text-success-foreground pointer-events-none absolute -top-3 end-3 rounded-full px-2.5 py-0.5 text-sm font-bold tabular-nums shadow-sm"
+                  className="bg-success text-success-foreground pointer-events-none absolute -top-4 end-4 rounded-full px-2 py-2 text-sm font-bold tabular-nums shadow-sm"
                 >
                   +{points.toLocaleString(locale)}
                 </span>

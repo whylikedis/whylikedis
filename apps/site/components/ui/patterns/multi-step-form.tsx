@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 
-// @interlace/multi-step-form v2.1.3 — Interlace design system.
+// @interlace/multi-step-form v2.3.1 — Interlace design system.
 // Docs, props and live preview: https://ds.interlace.tools/c/multi-step-form
 // What changed since: https://ds.interlace.tools/c/multi-step-form#history
 // Generated banner — keep it, the upgrade diff reads this version.
@@ -94,8 +94,10 @@ import * as React from 'react';
 import { CheckIcon } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
+import { listen } from '@/lib/events';
+import { scrollIntoView } from '@/lib/scroll';
 import { useReducedMotion } from '@/hooks/use-reduced-motion';
-import { motionEase } from '@/lib/motion-token';
+import { motionDuration, motionEase } from '@/lib/motion-token';
 import { Button } from '@/components/ui/button';
 
 export const MIN_VIEWPORT = 320 as const;
@@ -215,7 +217,7 @@ function MultiStepFormStep({
       className={cn('flex flex-col gap-4', className)}
       {...props}
     >
-      <div className="flex flex-col gap-1">
+      <div className="flex flex-col gap-2">
         <h2
           ref={ctx.headingRef(id)}
           id={titleId}
@@ -341,7 +343,7 @@ const MultiStepForm = React.forwardRef<HTMLFormElement, MultiStepFormProps>(func
     direction.current = 0;
     const heading = headings.current.get(current);
     heading?.focus({ preventScroll: true });
-    heading?.scrollIntoView?.({ block: 'nearest' });
+    scrollIntoView(heading, { block: 'nearest' });
     const section = heading?.closest('section');
     if (reduced || !section || typeof section.animate !== 'function') return;
     const rtl = section.closest('[dir]')?.getAttribute('dir') === 'rtl';
@@ -350,7 +352,7 @@ const MultiStepForm = React.forwardRef<HTMLFormElement, MultiStepFormProps>(func
         { transform: `translateX(${(rtl ? -dir : dir) * 1}rem)`, opacity: 0 },
         { transform: 'translateX(0)', opacity: 1 },
       ],
-      { duration: 200, easing: motionEase(section, 'enter') },
+      { duration: motionDuration(section, 'medium'), easing: motionEase(section, 'enter') },
     );
   }, [current, reduced]);
 
@@ -370,7 +372,7 @@ const MultiStepForm = React.forwardRef<HTMLFormElement, MultiStepFormProps>(func
         for (const c of invalid) {
           if (c.type === 'hidden') continue;
           c.setAttribute('aria-invalid', 'true');
-          c.addEventListener('input', () => c.removeAttribute('aria-invalid'), { once: true });
+          listen(c, 'input', () => c.removeAttribute('aria-invalid'), { once: true });
         }
         // A hidden input (a radio group's value) cannot take focus or carry a name: its group can.
         const hidden = first.type === 'hidden' || first.getAttribute('aria-hidden') === 'true';
@@ -433,7 +435,7 @@ const MultiStepForm = React.forwardRef<HTMLFormElement, MultiStepFormProps>(func
         <nav aria-label={labels.progress} className="flex flex-col gap-2">
           <p
             aria-hidden="true"
-            className="text-muted-foreground flex min-w-0 gap-1 text-sm @lg:hidden"
+            className="text-muted-foreground flex min-w-0 gap-2 text-sm @lg:hidden"
           >
             <span className="shrink-0">{labels.stepOf(index + 1, steps.length)}</span>
             <span className="shrink-0">·</span>
@@ -442,7 +444,7 @@ const MultiStepForm = React.forwardRef<HTMLFormElement, MultiStepFormProps>(func
           <div
             aria-hidden="true"
             data-slot="multi-step-form-bar"
-            className="grid auto-cols-fr grid-flow-col gap-1 @lg:hidden"
+            className="grid auto-cols-fr grid-flow-col gap-2 @lg:hidden"
           >
             {steps.map((s, i) => (
               <span
@@ -493,7 +495,7 @@ const MultiStepForm = React.forwardRef<HTMLFormElement, MultiStepFormProps>(func
                     <button
                       type="button"
                       onClick={() => goTo(s.id)}
-                      className="hover:text-primary -m-1 flex w-[calc(100%+0.5rem)] min-w-0 items-center gap-2 rounded-md p-1 text-start focus-visible:outline-hidden transition-colors duration-(--duration-fast) ease-enter focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                      className="motion-safe:active:scale-[0.97] hover:text-primary -m-2 flex w-[calc(100%+0.5rem)] min-w-0 items-center gap-2 rounded-md p-2 text-start focus-visible:outline-hidden transition-[color,background-color,border-color,scale] duration-(--duration-fast) ease-enter focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                     >
                       {marker}
                     </button>
@@ -510,7 +512,7 @@ const MultiStepForm = React.forwardRef<HTMLFormElement, MultiStepFormProps>(func
         </div>
         <div
           data-slot="multi-step-form-footer"
-          className="border-border flex flex-wrap-reverse items-center justify-between gap-3 border-t pt-4"
+          className="border-border flex flex-wrap-reverse items-center justify-between gap-4 border-t pt-4"
         >
           {index > 0 ? (
             <Button type="button" variant="ghost" onClick={back} disabled={submitting}>
@@ -561,7 +563,7 @@ function MultiStepFormSummary({
       {items.map((item, i) => {
         const empty = item.value === null || item.value === undefined || item.value === '';
         return (
-          <div key={i} className="flex flex-wrap items-baseline gap-x-4 gap-y-1 px-4 py-3">
+          <div key={i} className="flex flex-wrap items-baseline gap-x-4 gap-y-2 px-4 py-4">
             <dt id={`${id}-${i}`} className="text-muted-foreground w-full text-sm @md:w-32 @md:shrink-0">
               {item.label}
             </dt>

@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 
-// @interlace/social-sign-in v2.1.0 — Interlace design system.
+// @interlace/social-sign-in v2.1.1 — Interlace design system.
 // Docs, props and live preview: https://ds.interlace.tools/c/social-sign-in
 // What changed since: https://ds.interlace.tools/c/social-sign-in#history
 // Generated banner — keep it, the upgrade diff reads this version.
@@ -334,7 +334,7 @@ export function SocialSignIn({
         data-slot="social-sign-in-sent"
         data-min-viewport={String(MIN_VIEWPORT)}
         className={cn(
-          'bg-muted/50 border-border flex flex-col gap-2 rounded-xl border p-5 text-sm',
+          'bg-muted/50 border-border flex flex-col gap-2 rounded-xl border p-6 text-sm',
           'motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-1 motion-safe:duration-(--duration-medium)',
           className,
         )}
@@ -399,7 +399,7 @@ export function SocialSignIn({
         <>
           <div
             data-slot="social-sign-in-divider"
-            className="text-muted-foreground flex items-center gap-3 text-xs uppercase tracking-wide"
+            className="text-muted-foreground flex items-center gap-4 text-xs uppercase tracking-wide"
           >
             <span aria-hidden="true" className="bg-border h-px flex-1" />
             {dividerLabel}
@@ -443,7 +443,7 @@ SocialSignIn.displayName = 'SocialSignIn';
 
 function LastUsedTag({ label }: { label: string }) {
   return (
-    <Badge variant="secondary" data-slot="social-sign-in-last-used" className="ms-1">
+    <Badge variant="secondary" data-slot="social-sign-in-last-used" className="ms-2">
       {label}
     </Badge>
   );
@@ -521,7 +521,7 @@ function ProviderButton({
       data-provider={provider.id}
       data-last-used={lastUsed ? '' : undefined}
       className={cn(
-        compact ? 'size-11' : 'w-full justify-center gap-3',
+        compact ? 'size-11' : 'w-full justify-center gap-4',
         'motion-safe:transition-transform motion-safe:active:scale-[0.98]',
       )}
     >

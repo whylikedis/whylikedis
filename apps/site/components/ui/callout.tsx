@@ -1,6 +1,6 @@
 import * as React from 'react';
 
-// @interlace/callout v2.1.3 — Interlace design system.
+// @interlace/callout v2.1.4 — Interlace design system.
 // Docs, props and live preview: https://ds.interlace.tools/c/callout
 // What changed since: https://ds.interlace.tools/c/callout#history
 // Generated banner — keep it, the upgrade diff reads this version.
@@ -95,7 +95,7 @@ const calloutVariants = cva(
     'rounded-lg border border-border border-s-4 bg-background bg-linear-to-r from-card/40 to-card/40 p-4 sm:p-6',
     // A kicker is a word, not a 20px icon, so beside the body it took a column the
     // whole height of the callout. Below sm it sits above the body instead.
-    'data-[kicker]:max-sm:flex-col data-[kicker]:max-sm:gap-1',
+    'data-[kicker]:max-sm:flex-col data-[kicker]:max-sm:gap-2',
     '[&_[data-slot=callout-icon]]:size-5 [&_[data-slot=callout-icon]]:shrink-0',
   ].join(' '),
   {

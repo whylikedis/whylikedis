@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 
-// @interlace/toggle v2.2.1 — Interlace design system.
+// @interlace/toggle v2.2.3 — Interlace design system.
 // Docs, props and live preview: https://ds.interlace.tools/c/toggle
 // What changed since: https://ds.interlace.tools/c/toggle#history
 // Generated banner — keep it, the upgrade diff reads this version.
@@ -77,11 +77,9 @@ const toggleVariants = cva(
          * later utility wins.
          */
         pill: cn(
-          // gap-1, not the base's gap-2: a pill's adjunct (the count in
-          // TimelineMap.Filter) sits 4px off the label — the spacing the
-          // original chip shipped with, now owned by the container
-          // instead of an ml-1 on every child.
-          'gap-1 rounded-full border border-border text-muted-foreground',
+          // The base's gap-2 spaces the adjunct (the count in
+          // TimelineMap.Filter): 8px, the smallest step on the grid.
+          'rounded-full border border-border text-muted-foreground',
           'hover:bg-transparent hover:text-foreground',
           'data-[pressed]:border-strand-a/50 data-[pressed]:bg-strand-a/10 data-[pressed]:text-foreground',
         ),
@@ -90,13 +88,13 @@ const toggleVariants = cva(
         /**
          * The pill's native size: min-h-6 is the 24px WCAG 2.2 SC 2.5.8
          * (AA) target floor — the same floor the TimelineMap chips were
-         * audited against at every viewport (a bare px-2.5/py-0.5 pill
+         * audited against at every viewport (a bare px-2/py-2 pill
          * rendered 22px tall). min-height, not height, so a wrapped
          * label grows the pill instead of clipping.
          */
-        xs: 'min-h-6 px-2.5 py-0.5 text-xs',
+        xs: 'min-h-6 px-2 py-2 text-xs',
         sm: 'h-control-sm px-2',
-        md: 'h-control px-3',
+        md: 'h-control px-4',
         lg: 'h-control-lg px-4',
       },
     },

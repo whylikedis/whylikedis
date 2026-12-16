@@ -2,7 +2,7 @@
 
 import * as React from "react";
 
-// @interlace/split-text v1.0.1 — Interlace design system.
+// @interlace/split-text v1.1.0 — Interlace design system.
 // Docs, props and live preview: https://ds.interlace.tools/c/split-text
 // What changed since: https://ds.interlace.tools/c/split-text#history
 // Generated banner — keep it, the upgrade diff reads this version.
@@ -52,6 +52,7 @@ import * as React from "react";
  */
 
 import { cn } from "@/lib/utils";
+import { canObserveIntersection, onceInView } from "@/lib/observe";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { motionEase } from "@/lib/motion-token";
 
@@ -124,8 +125,12 @@ export function SplitText({
   // Before paint: hide the pieces, so they can arrive instead of flashing.
   React.useLayoutEffect(() => {
     const el = ref.current;
-    if (!el || reduced || typeof el.animate !== "function") return;
-    if (typeof IntersectionObserver === "undefined") return;
+    if (!el) return;
+    // ENG-88: no motion, same end state.
+    if (reduced || typeof el.animate !== "function" || !canObserveIntersection()) {
+      el.dataset.revealed = "true";
+      return;
+    }
     // Once played, a prop change (or a Fast Refresh) never plays it again.
     if (el.dataset.revealed) return;
     const pieces = Array.from(
@@ -133,10 +138,9 @@ export function SplitText({
     );
     for (const piece of pieces) piece.style.opacity = "0";
 
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (!entries.some((e) => e.isIntersecting)) return;
-        io.disconnect();
+    const stop = onceInView(
+      el,
+      () => {
         el.dataset.revealed = "true";
         pieces.forEach((piece, i) => {
           piece.style.opacity = "";
@@ -150,10 +154,9 @@ export function SplitText({
       },
       { threshold: 0.5 },
     );
-    io.observe(el);
 
     return () => {
-      io.disconnect();
+      stop();
       for (const piece of pieces) {
         piece.style.opacity = "";
         for (const a of piece.getAnimations?.() ?? []) a.cancel();

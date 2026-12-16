@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 
-// @interlace/drawer v1.2.1 — Interlace design system.
+// @interlace/drawer v1.4.0 — Interlace design system.
 // Docs, props and live preview: https://ds.interlace.tools/c/drawer
 // What changed since: https://ds.interlace.tools/c/drawer#history
 // Generated banner — keep it, the upgrade diff reads this version.
@@ -37,7 +37,7 @@ import * as React from 'react';
  *          │    ├─ DrawerHeader → DrawerTitle + DrawerDescription
  *          │    ├─ children
  *          │    └─ DrawerFooter      (mt-auto)
- *          └─ a Drawer.Close "X"     (always rendered, sr-only label "Close")
+ *          └─ a Drawer.Close "X"     (always rendered, sr-only `closeLabel`)
  *
  * `DrawerContent` mounts its own portal, scrim and viewport, as `SheetContent`
  * does, so a call site never stacks two scrims.
@@ -225,9 +225,17 @@ function DrawerHandle({ className }: { className?: string }) {
   );
 }
 
-type DrawerContentProps = React.ComponentProps<typeof BaseDrawer.Popup>;
+type DrawerContentProps = React.ComponentProps<typeof BaseDrawer.Popup> & {
+  /** What a screen reader says for the corner X. Translate it with the page. @default 'Close' */
+  closeLabel?: string;
+};
 
-function DrawerContent({ className, children, ...props }: DrawerContentProps) {
+function DrawerContent({
+  className,
+  children,
+  closeLabel = 'Close',
+  ...props
+}: DrawerContentProps) {
   const direction = React.useContext(DirectionContext);
   const vertical = direction === 'top' || direction === 'bottom';
   return (
@@ -242,7 +250,7 @@ function DrawerContent({ className, children, ...props }: DrawerContentProps) {
           data-direction={direction}
           data-min-viewport={String(MIN_VIEWPORT)}
           className={cn(
-            'bg-background text-foreground relative flex min-h-0 flex-col shadow-lg focus-visible:outline-hidden',
+            'bg-background text-foreground relative flex min-h-0 flex-col shadow-xl focus-visible:outline-hidden',
             // Opening takes the slow band and leaves in the medium one, faster
             // still after a flick. While a finger drags, no transition: the
             // panel is wherever the finger is.
@@ -254,7 +262,7 @@ function DrawerContent({ className, children, ...props }: DrawerContentProps) {
           )}
           {...props}
         >
-          {direction === 'bottom' ? <DrawerHandle className="mt-3" /> : null}
+          {direction === 'bottom' ? <DrawerHandle className="mt-4" /> : null}
           {/* The body is the scroller, so it takes focus: with only text
               inside, arrow keys and Page Down could not reach a long body
               otherwise (axe `scrollable-region-focusable`). */}
@@ -270,13 +278,13 @@ function DrawerContent({ className, children, ...props }: DrawerContentProps) {
           >
             {children}
           </BaseDrawer.Content>
-          {direction === 'top' ? <DrawerHandle className="mb-3" /> : null}
+          {direction === 'top' ? <DrawerHandle className="mb-4" /> : null}
           <BaseDrawer.Close
             data-slot="drawer-close-x"
-            className="ring-offset-background focus-visible:ring-ring absolute top-4 end-4 rounded-xs opacity-70 transition-opacity hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-hidden disabled:pointer-events-none"
+            className="ring-offset-background focus-visible:ring-ring absolute top-2 end-2 inline-flex size-11 items-center justify-center rounded-md opacity-70 transition-opacity hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-hidden disabled:pointer-events-none"
           >
             <XIcon className="size-4" />
-            <span className="sr-only">Close</span>
+            <span className="sr-only">{closeLabel}</span>
           </BaseDrawer.Close>
         </BaseDrawer.Popup>
       </BaseDrawer.Viewport>
@@ -288,7 +296,7 @@ function DrawerHeader({ className, ...props }: React.ComponentProps<'div'>) {
   return (
     <div
       data-slot="drawer-header"
-      className={cn('flex flex-col gap-1.5 p-4 pe-12', className)}
+      className={cn('flex flex-col gap-2 p-4 pe-12', className)}
       {...props}
     />
   );

@@ -2,7 +2,7 @@
 
 import { MenuIcon } from "lucide-react";
 
-// @interlace/topbar-menu v2.3.0 — Interlace design system.
+// @interlace/topbar-menu v2.4.0 — Interlace design system.
 // Docs, props and live preview: https://ds.interlace.tools/c/topbar-menu
 // What changed since: https://ds.interlace.tools/c/topbar-menu#history
 // Generated banner — keep it, the upgrade diff reads this version.
@@ -72,7 +72,7 @@ export function TopbarMenu({
       <DrawerTrigger
         data-slot="topbar-menu-trigger"
         className={cn(
-          "text-foreground hover:bg-muted focus-visible:ring-ring inline-flex min-h-11 items-center gap-2 rounded-md px-3 text-sm font-medium focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-hidden",
+          "text-foreground motion-safe:transition-colors duration-(--duration-fast) hover:bg-muted focus-visible:ring-ring inline-flex min-h-11 items-center gap-2 rounded-md px-4 text-sm font-medium focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-hidden",
           className,
         )}
       >
