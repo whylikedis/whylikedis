@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 
-// @interlace/draw-on v1.0.1 — Interlace design system.
+// @interlace/draw-on v1.1.0 — Interlace design system.
 // Docs, props and live preview: https://ds.interlace.tools/c/draw-on
 // What changed since: https://ds.interlace.tools/c/draw-on#history
 // Generated banner — keep it, the upgrade diff reads this version.
@@ -51,6 +51,8 @@ import * as React from 'react';
  */
 
 import { cn } from '@/lib/utils';
+import { canObserveIntersection, observeIntersection } from '@/lib/observe';
+import { listen } from '@/lib/events';
 import { useReducedMotion } from '@/hooks/use-reduced-motion';
 import { motionEase } from '@/lib/motion-token';
 
@@ -124,8 +126,12 @@ export function DrawOn({
   // Before paint: hide the lines, so they can draw instead of flashing.
   React.useLayoutEffect(() => {
     const root = ref.current;
-    if (!root || reduced || typeof root.animate !== 'function') return;
-    if (typeof IntersectionObserver === 'undefined') return;
+    if (!root) return;
+    // ENG-88: no motion, same end state.
+    if (reduced || typeof root.animate !== 'function' || !canObserveIntersection()) {
+      root.dataset.drawn = 'true';
+      return;
+    }
     // Once drawn, a prop change (or a Fast Refresh) never draws it again.
     if (root.dataset.drawn) return;
 
@@ -141,11 +147,11 @@ export function DrawOn({
       for (const el of fills) el.style.opacity = '';
     };
 
-    let io: IntersectionObserver | undefined;
+    let stopIo = () => {};
     const draw = (wait: number) => {
       if (root.dataset.drawn) return;
       root.dataset.drawn = 'true';
-      io?.disconnect();
+      stopIo();
       const step = order === 'sequence' ? stagger : 0;
       const end = wait + (strokes.length > 0 ? (strokes.length - 1) * step + duration : 0);
 
@@ -187,22 +193,22 @@ export function DrawOn({
     const onFocus = () => {
       if (root.dataset.drawn) return;
       root.dataset.drawn = 'true';
-      io?.disconnect();
+      stopIo();
       clear();
     };
-    root.addEventListener('focusin', onFocus);
+    const offFocus = listen(root, 'focusin', onFocus);
 
-    io = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting)) draw(delay);
+    stopIo = observeIntersection(
+      root,
+      (entry) => {
+        if (entry.isIntersecting) draw(delay);
       },
       { threshold: Math.min(1, Math.max(0, amount)) },
     );
-    io.observe(root);
 
     return () => {
-      io?.disconnect();
-      root.removeEventListener('focusin', onFocus);
+      stopIo();
+      offFocus();
       for (const { el } of strokes) for (const a of el.getAnimations?.() ?? []) a.cancel();
       for (const el of fills) for (const a of el.getAnimations?.() ?? []) a.cancel();
       clear();

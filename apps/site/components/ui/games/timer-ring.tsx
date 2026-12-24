@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 
-// @interlace/timer-ring v1.1.0 — Interlace design system.
+// @interlace/timer-ring v1.1.1 — Interlace design system.
 // Docs, props and live preview: https://ds.interlace.tools/c/timer-ring
 // What changed since: https://ds.interlace.tools/c/timer-ring#history
 // Generated banner — keep it, the upgrade diff reads this version.
@@ -54,6 +54,7 @@ import * as React from 'react';
  */
 
 import { cn } from '@/lib/utils';
+import { after } from '@/lib/timers';
 import { useReducedMotion } from '@/hooks/use-reduced-motion';
 
 export const MIN_VIEWPORT = 320 as const;
@@ -128,16 +129,16 @@ function TimerRing({
       setNow(null);
       return;
     }
-    let timer: ReturnType<typeof setTimeout>;
+    let cancel = () => {};
     const tick = () => {
       const t = clockRef.current();
       setNow(t);
       const ms = deadline - t;
       if (ms <= 0) return;
-      timer = setTimeout(tick, Math.min(ms, (ms % 1000 || 1000) + 5));
+      cancel = after(Math.min(ms, (ms % 1000 || 1000) + 5), tick);
     };
     tick();
-    return () => clearTimeout(timer);
+    return () => cancel();
   }, [deadline]);
 
   // Announce sparingly, and expire once.

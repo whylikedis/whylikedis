@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 
-// @interlace/stagger-list v1.0.1 — Interlace design system.
+// @interlace/stagger-list v1.0.2 — Interlace design system.
 // Docs, props and live preview: https://ds.interlace.tools/c/stagger-list
 // What changed since: https://ds.interlace.tools/c/stagger-list#history
 // Generated banner — keep it, the upgrade diff reads this version.
@@ -46,6 +46,8 @@ import * as React from 'react';
  */
 
 import { cn } from '@/lib/utils';
+import { canObserveIntersection, onceInView } from '@/lib/observe';
+import { listen } from '@/lib/events';
 import { useReducedMotion } from '@/hooks/use-reduced-motion';
 import { motionEase } from '@/lib/motion-token';
 
@@ -78,7 +80,7 @@ export function StaggerList({
   React.useLayoutEffect(() => {
     const list = listRef.current;
     if (!list || reduced || typeof list.animate !== 'function') return;
-    if (typeof IntersectionObserver === 'undefined') return;
+    if (!canObserveIntersection()) return;
     const items = Array.from(list.children) as HTMLElement[];
     for (const item of items) item.style.opacity = '0';
 
@@ -98,21 +100,19 @@ export function StaggerList({
       const item = (event.target as HTMLElement).closest<HTMLElement>('[data-slot=stagger-list-item]');
       if (item) reveal(item, 0);
     };
-    list.addEventListener('focusin', onFocus);
+    const offFocus = listen(list, 'focusin', onFocus);
 
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (!entries.some((e) => e.isIntersecting)) return;
-        io.disconnect();
+    const stop = onceInView(
+      list,
+      () => {
         items.forEach((item, i) => reveal(item, i * step));
       },
       { threshold: 0.15 },
     );
-    io.observe(list);
 
     return () => {
-      io.disconnect();
-      list.removeEventListener('focusin', onFocus);
+      stop();
+      offFocus();
       for (const item of items) {
         item.style.opacity = '';
         delete item.dataset.revealed;

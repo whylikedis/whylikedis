@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 
-// @interlace/recall-card v1.0.1 — Interlace design system.
+// @interlace/recall-card v1.1.1 — Interlace design system.
 // Docs, props and live preview: https://ds.interlace.tools/c/recall-card
 // What changed since: https://ds.interlace.tools/c/recall-card#history
 // Generated banner — keep it, the upgrade diff reads this version.
@@ -115,7 +115,7 @@ const DEFAULT_RATINGS: readonly RecallCardRating[] = [
 ];
 
 const CHOICE =
-  'border-border bg-card text-card-foreground focus-visible:outline-ring flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-medium transition-colors duration-(--duration-fast) ease-enter focus-visible:outline-2 focus-visible:outline-offset-2';
+  'border-border bg-card text-card-foreground focus-visible:outline-ring flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border px-4 py-2 text-sm font-medium transition-[color,background-color,border-color,scale] duration-(--duration-fast) ease-enter focus-visible:outline-2 focus-visible:outline-offset-2 motion-safe:active:scale-[0.97]';
 
 function RecallCard({
   prompt,
@@ -228,7 +228,7 @@ function RecallCard({
           role="region"
           aria-label={words.answer}
           tabIndex={-1}
-          className="focus-visible:outline-ring -m-1 min-h-0 overflow-hidden rounded-md p-1 focus-visible:outline-2 focus-visible:outline-offset-2"
+          className="focus-visible:outline-ring -m-2 min-h-0 overflow-hidden rounded-md p-2 focus-visible:outline-2 focus-visible:outline-offset-2"
         >
           {answer}
         </div>

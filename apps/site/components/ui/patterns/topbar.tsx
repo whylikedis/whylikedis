@@ -1,6 +1,6 @@
 import * as React from "react";
 
-// @interlace/topbar v2.8.0 — Interlace design system.
+// @interlace/topbar v2.9.3 — Interlace design system.
 // Docs, props and live preview: https://ds.interlace.tools/c/topbar
 // What changed since: https://ds.interlace.tools/c/topbar#history
 // Generated banner — keep it, the upgrade diff reads this version.
@@ -82,11 +82,8 @@ import * as React from "react";
 
 import { cn } from "@/lib/utils";
 import { TopbarMenu } from "@/components/ui/patterns/topbar-menu";
-import {
-  TOPBAR_ROW_ITEM,
-  TopbarNav,
-  type TopbarNavEntry,
-} from "@/components/ui/patterns/topbar-nav";
+import { TopbarNav, type TopbarNavEntry } from "@/components/ui/patterns/topbar-nav";
+import { TOPBAR_ROW_ITEM } from "@/components/ui/patterns/topbar-row-item";
 import { TopbarScrollEdge } from "@/components/ui/patterns/topbar-scroll-edge";
 
 export const MIN_VIEWPORT = 320 as const;
@@ -171,6 +168,16 @@ interface TopbarProps extends React.ComponentProps<"header"> {
   /** Label of the small-screen menu button. @default 'Menu' */
   menuLabel?: string;
   /**
+   * Accessible name of the primary navigation, in the row, the menu and the
+   * wrap row alike. @default 'Primary'
+   */
+  navLabel?: string;
+  /**
+   * What a screen reader hears after an external link's label, where sighted
+   * readers see the ↗. @default '(opens in a new tab)'
+   */
+  newTabLabel?: string;
+  /**
    * The edge the small-screen menu opens from; a drag back toward it closes it.
    * Topbar cannot know the page's direction, so an RTL page passes `left`.
    * `full` covers the whole screen, dropping from the top, with larger links.
@@ -226,13 +233,13 @@ const LINK = {
     "aria-[current=page]:text-foreground aria-[current=page]:underline aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-[1.15rem]",
   ),
   wrap: "text-muted-foreground hover:text-foreground aria-[current=page]:text-foreground aria-[current=page]:underline aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-4 inline-flex min-h-11 items-center transition-colors",
-  menu: "text-foreground hover:bg-muted aria-[current=page]:bg-muted flex min-h-11 items-center rounded-md px-3 font-medium aria-[current=page]:font-semibold",
+  menu: "text-foreground hover:bg-muted aria-[current=page]:bg-muted flex min-h-11 items-center rounded-md px-4 font-medium aria-[current=page]:font-semibold",
   /** An item in a group's panel: icon, label and description in one target. */
   panel:
-    "hover:bg-muted focus-visible:bg-muted aria-[current=page]:bg-muted focus-visible:ring-ring flex gap-3 rounded-lg p-3 text-start transition-colors focus-visible:ring-2 focus-visible:outline-hidden",
+    "hover:bg-muted focus-visible:bg-muted aria-[current=page]:bg-muted focus-visible:ring-ring flex gap-4 rounded-lg p-4 text-start transition-colors focus-visible:ring-2 focus-visible:outline-hidden",
   /** An item in a group's section of the small-screen menu. */
   section:
-    "text-foreground hover:bg-muted aria-[current=page]:bg-muted flex min-h-11 gap-3 rounded-md px-3 py-2 aria-[current=page]:font-semibold",
+    "text-foreground hover:bg-muted aria-[current=page]:bg-muted flex min-h-11 gap-4 rounded-md px-4 py-2 aria-[current=page]:font-semibold",
 } as const;
 
 /**
@@ -255,9 +262,9 @@ const CASCADE_ITEM =
 
 /** Each breakpoint spelled out, so Tailwind sees every class it needs. */
 const COLLAPSE = {
-  md: { row: "md:flex", actions: "md:ms-0 md:gap-4", small: "md:hidden" },
-  lg: { row: "lg:flex", actions: "lg:ms-0 lg:gap-4", small: "lg:hidden" },
-  xl: { row: "xl:flex", actions: "xl:ms-0 xl:gap-4", small: "xl:hidden" },
+  md: { logo: "md:flex-none md:basis-auto", row: "md:flex", actions: "md:ms-0 md:gap-4", small: "md:hidden" },
+  lg: { logo: "lg:flex-none lg:basis-auto", row: "lg:flex", actions: "lg:ms-0 lg:gap-4", small: "lg:hidden" },
+  xl: { logo: "xl:flex-none xl:basis-auto", row: "xl:flex", actions: "xl:ms-0 xl:gap-4", small: "xl:hidden" },
 } as const;
 
 /**
@@ -287,12 +294,12 @@ function richLabel(
         <span
           aria-hidden
           data-slot="topbar-item-icon"
-          className="text-muted-foreground mt-0.5 flex size-5 shrink-0 items-center justify-center [&_svg]:size-5"
+          className="text-muted-foreground mt-2 flex size-5 shrink-0 items-center justify-center [&_svg]:size-5"
         >
           {link.icon}
         </span>
       ) : null}
-      <span className="flex min-w-0 flex-col gap-0.5">
+      <span className="flex min-w-0 flex-col gap-2">
         <span className={labelClass}>
           {link.label}
           {external}
@@ -312,6 +319,7 @@ function renderLinks(
   place: keyof typeof LINK,
   currentHref: string | undefined,
   renderLink: NonNullable<TopbarProps["renderLink"]>,
+  newTabLabel: string,
 ) {
   const rich = place === "panel" || place === "section";
   return links.map((link) => {
@@ -321,7 +329,7 @@ function renderLinks(
         <>
           {" "}
           <span aria-hidden>↗</span>
-          <span className="sr-only"> (opens in a new tab)</span>
+          <span className="sr-only"> {newTabLabel}</span>
         </>
       );
       return (
@@ -375,12 +383,13 @@ function renderMenu(
   entries: TopbarEntry[],
   currentHref: string | undefined,
   renderLink: NonNullable<TopbarProps["renderLink"]>,
+  newTabLabel: string,
 ) {
   return entries.map((entry, index) => {
     if (!isGroup(entry)) {
       return (
         <React.Fragment key={entry.href}>
-          {renderLinks([entry], "menu", currentHref, renderLink)}
+          {renderLinks([entry], "menu", currentHref, renderLink, newTabLabel)}
         </React.Fragment>
       );
     }
@@ -394,12 +403,12 @@ function renderMenu(
       >
         <p
           aria-hidden={typeof entry.label === "string" ? true : undefined}
-          className="text-muted-foreground px-3 pb-1 text-xs font-semibold tracking-wider uppercase"
+          className="text-muted-foreground px-4 pb-2 text-xs font-semibold tracking-wider uppercase"
         >
           {entry.label}
         </p>
         <ul className="flex flex-col">
-          {renderLinks(entry.items, "section", currentHref, renderLink).map(
+          {renderLinks(entry.items, "section", currentHref, renderLink, newTabLabel).map(
             (node, i) => (
               <li key={entry.items[i]!.href}>{node}</li>
             ),
@@ -415,13 +424,14 @@ function navEntries(
   entries: TopbarEntry[],
   currentHref: string | undefined,
   renderLink: NonNullable<TopbarProps["renderLink"]>,
+  newTabLabel: string,
 ): TopbarNavEntry[] {
   return entries.map((entry, index) => {
     if (!isGroup(entry)) {
       return {
         kind: "link",
         key: entry.href,
-        node: renderLinks([entry], "row", currentHref, renderLink),
+        node: renderLinks([entry], "row", currentHref, renderLink, newTabLabel),
       };
     }
     return {
@@ -432,9 +442,9 @@ function navEntries(
       wide: entry.items.length > 3,
       node: (
         <ul
-          className={cn("grid gap-1", entry.items.length > 3 && "grid-cols-2")}
+          className={cn("grid gap-2", entry.items.length > 3 && "grid-cols-2")}
         >
-          {renderLinks(entry.items, "panel", currentHref, renderLink).map(
+          {renderLinks(entry.items, "panel", currentHref, renderLink, newTabLabel).map(
             (node, i) => (
               <li
                 key={entry.items[i]!.href}
@@ -461,6 +471,8 @@ function Topbar({
   currentHref,
   mobileNav = "menu",
   menuLabel = "Menu",
+  navLabel = "Primary",
+  newTabLabel = "(opens in a new tab)",
   menuSide = "right",
   collapseBelow = "md",
   edge = "always",
@@ -494,15 +506,26 @@ function Topbar({
           // Gutters are Container's (px-4 xs:px-6 lg:px-8), so the logo lines up with the page
           // below it. A flat px-6 sat 8px in from the content on a phone, and the extra
           // width pushed a logo plus two actions onto a second row at 390px.
-          "mx-auto flex min-h-14 flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-2 xs:gap-x-4 xs:px-6 lg:px-8",
+          "mx-auto flex min-h-14 flex-wrap items-center justify-between gap-x-2 gap-y-2 px-4 py-2 xs:gap-x-4 xs:px-6 lg:px-8",
           CONTAINER_CLASSES[containerSize],
         )}
       >
-        <div className="flex min-w-0 items-center gap-4">{logo}</div>
+        {/* Below the collapse width the mark takes the room the actions leave (a zero basis), so the
+            row breaks only when the actions and a 3.5rem mark do not fit: a phone bar stays on one row
+            from 320px, and 150% text, where 3.5rem is wider, wraps rather than overlap (WCAG 1.4.10). */}
+        <div
+          className={cn(
+            "flex min-w-14 flex-1 basis-0 items-center gap-4",
+            at.logo,
+          )}
+        >
+          {logo}
+        </div>
         {hasLinks ? (
           <div className={cn("hidden items-center", at.row)}>
             <TopbarNav
-              entries={navEntries(links, currentHref, renderLink)}
+              entries={navEntries(links, currentHref, renderLink, newTabLabel)}
+              label={navLabel}
               className="text-sm"
             />
           </div>
@@ -510,15 +533,15 @@ function Topbar({
         {actions || (hasLinks && mobileNav === "menu") ? (
           <div
             className={cn(
-              "ms-auto flex flex-wrap items-center justify-end gap-2",
+              "ms-auto flex min-w-0 flex-wrap items-center justify-end gap-2 xs:gap-2",
               at.actions,
             )}
           >
             {actions}
             {hasLinks && mobileNav === "menu" ? (
               <div className={at.small}>
-                <TopbarMenu label={menuLabel} side={menuSide}>
-                  {renderMenu(links, currentHref, renderLink)}
+                <TopbarMenu label={menuLabel} navLabel={navLabel} side={menuSide}>
+                  {renderMenu(links, currentHref, renderLink, newTabLabel)}
                 </TopbarMenu>
               </div>
             ) : null}
@@ -527,14 +550,14 @@ function Topbar({
       </div>
       {hasLinks && mobileNav === "wrap" ? (
         <nav
-          aria-label="Primary"
+          aria-label={navLabel}
           data-slot="topbar-wrap-nav"
           className={cn(
-            "flex flex-wrap items-center gap-x-5 px-4 pb-1 text-sm xs:px-6 lg:px-8",
+            "flex flex-wrap items-center gap-x-6 px-4 pb-2 text-sm xs:px-6 lg:px-8",
             at.small,
           )}
         >
-          {renderLinks(flatten(links), "wrap", currentHref, renderLink)}
+          {renderLinks(flatten(links), "wrap", currentHref, renderLink, newTabLabel)}
         </nav>
       ) : null}
     </header>

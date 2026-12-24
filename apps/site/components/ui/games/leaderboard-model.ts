@@ -40,8 +40,8 @@ export interface RankedBoard {
 /** Rank every entry. */
 export function rankEntries(entries: readonly LeaderboardEntry[], order: 'desc' | 'asc' = 'desc'): RankedEntry[] {
   const sign = order === 'desc' ? -1 : 1;
-  const sorted = entries
-    .slice()
+  // An id counts once: a repeated message must not add a row, and the latest report wins.
+  const sorted = [...new Map(entries.map((e) => [e.id, e])).values()]
     .sort(
       (a, b) =>
         sign * (a.score - b.score) || (a.tiebreak ?? Infinity) - (b.tiebreak ?? Infinity) || a.name.localeCompare(b.name),
@@ -63,11 +63,11 @@ export function rankEntries(entries: readonly LeaderboardEntry[], order: 'desc' 
 /** The board as a page shows it: hidden below the minimum, top rows, and the viewer's own row. */
 export function buildBoard(entries: readonly LeaderboardEntry[], options: RankOptions = {}): RankedBoard {
   const { order = 'desc', minPlayers = 1, limit, currentId } = options;
-  const players = entries.length;
-  if (players < Math.max(1, minPlayers)) return { visible: false, players, top: [] };
   const ranked = rankEntries(entries, order);
-  const top = limit === undefined ? ranked : ranked.slice(0, limit);
-  const mine = currentId === undefined ? undefined : ranked.find((e) => e.id === currentId);
+  const players = ranked.length;
+  if (players < Math.max(1, minPlayers)) return { visible: false, players, top: [] };
+  const top = ranked.slice(0, limit);
+  const mine = ranked.find((e) => e.id === currentId);
   const current = mine && !top.includes(mine) ? mine : undefined;
   return { visible: true, players, top, current };
 }

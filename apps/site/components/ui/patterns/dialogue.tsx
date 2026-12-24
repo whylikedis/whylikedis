@@ -1,6 +1,6 @@
 import * as React from 'react';
 
-// @interlace/dialogue v1.4.1 — Interlace design system.
+// @interlace/dialogue v1.5.1 — Interlace design system.
 // Docs, props and live preview: https://ds.interlace.tools/c/dialogue
 // What changed since: https://ds.interlace.tools/c/dialogue#history
 // Generated banner — keep it, the upgrade diff reads this version.
@@ -109,7 +109,7 @@ const SPEAKER_INSIDE: Record<DialogueTone, string> = {
 const INSIDE_LI =
   "group-data-[speakers=inside]/dialogue:grid group-data-[speakers=inside]/dialogue:[grid-template-areas:'turn']";
 const INSIDE_SPEAKER =
-  'group-data-[speakers=inside]/dialogue:z-raised group-data-[speakers=inside]/dialogue:[grid-area:turn] group-data-[speakers=inside]/dialogue:self-start group-data-[speakers=inside]/dialogue:justify-self-start group-data-[speakers=inside]/dialogue:px-4 group-data-[speakers=inside]/dialogue:pt-3 group-data-[speakers=inside]/dialogue:font-bold group-data-[speakers=inside]/dialogue:text-(--dialogue-speaker)';
+  'group-data-[speakers=inside]/dialogue:z-raised group-data-[speakers=inside]/dialogue:[grid-area:turn] group-data-[speakers=inside]/dialogue:self-start group-data-[speakers=inside]/dialogue:justify-self-start group-data-[speakers=inside]/dialogue:px-4 group-data-[speakers=inside]/dialogue:pt-4 group-data-[speakers=inside]/dialogue:font-bold group-data-[speakers=inside]/dialogue:text-(--dialogue-speaker)';
 const INSIDE_BUBBLE =
   'group-data-[speakers=inside]/dialogue:[grid-area:turn] group-data-[speakers=inside]/dialogue:pt-8';
 
@@ -131,7 +131,7 @@ function DialogueTurn({ speaker, side = 'start', tone, className, children, ...p
       data-side={side}
       data-tone={resolvedTone}
       className={cn(
-        'flex max-w-[85%] flex-col gap-1',
+        'flex max-w-[85%] flex-col gap-2',
         end ? 'items-end self-end' : 'items-start',
         INSIDE_LI,
         SPEAKER_INSIDE[resolvedTone],
@@ -145,7 +145,7 @@ function DialogueTurn({ speaker, side = 'start', tone, className, children, ...p
       <div
         data-slot="dialogue-bubble"
         className={cn(
-          'rounded-2xl px-4 py-3 text-base leading-relaxed',
+          'rounded-2xl px-4 py-4 text-base leading-relaxed',
           end ? 'rounded-se-sm' : 'rounded-ss-sm',
           BUBBLE[resolvedTone],
           INSIDE_BUBBLE,
@@ -168,7 +168,7 @@ function DialogueSuggestions({ className, ...props }: React.ComponentProps<'div'
 }
 
 const SUGGESTION =
-  'border-primary text-primary hover:bg-primary/10 focus-visible:ring-ring inline-flex min-h-control items-center rounded-full border-2 px-4 py-1.5 text-sm font-semibold transition-colors focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background';
+  'border-primary text-primary hover:bg-primary/10 focus-visible:ring-ring inline-flex min-h-control items-center rounded-full border-2 px-4 py-2 text-sm font-semibold transition-[color,background-color,border-color,scale] focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-safe:active:scale-[0.97]';
 
 type DialogueSuggestionProps = React.ComponentProps<'a'> & {
   /**

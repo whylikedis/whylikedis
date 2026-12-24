@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 
-// @interlace/standings v1.1.1 — Interlace design system.
+// @interlace/standings v1.2.2 — Interlace design system.
 // Docs, props and live preview: https://ds.interlace.tools/c/standings
 // What changed since: https://ds.interlace.tools/c/standings#history
 // Generated banner — keep it, the upgrade diff reads this version.
@@ -48,7 +48,7 @@ import * as React from 'react';
  *
  * ## MIN_VIEWPORT — 320
  *
- * Names truncate before the figures move.
+ * Names wrap onto a second line (never an ellipsis) before the figures move.
  *
  * | Rule | Concept                   | Where in this file                               |
  * | ---- | ------------------------- | ------------------------------------------------ |
@@ -63,8 +63,9 @@ import * as React from 'react';
 import { CountUp } from '@/components/ui/effects/count-up';
 import { FlipGroup } from '@/components/ui/effects/flip-group';
 import { cn } from '@/lib/utils';
+import { after } from '@/lib/timers';
 import { useReducedMotion } from '@/hooks/use-reduced-motion';
-import { motionEase } from '@/lib/motion-token';
+import { motionDuration, motionEase } from '@/lib/motion-token';
 import { rankEntries, type RankedEntry } from '@/components/ui/games/leaderboard-model';
 
 export const MIN_VIEWPORT = 320 as const;
@@ -164,12 +165,11 @@ function Standings({
       if (typeof chip.animate === 'function')
         chip.animate(
           [{ transform: 'scale(0.4)' }, { transform: 'scale(1.12)', offset: 0.6 }, { transform: 'scale(1)' }],
-          { duration: 420, delay: i * 40, easing: motionEase(chip, 'enter'), fill: 'backwards' },
+          { duration: motionDuration(chip, 'slow'), delay: i * 40, easing: motionEase(chip, 'enter'), fill: 'backwards' },
         );
     });
     // Beat three, once the totals have counted: the glide.
-    const t = setTimeout(() => setPhase('after'), countMs);
-    return () => clearTimeout(t);
+    return after(countMs, () => setPhase('after'));
   }, [roundKey, play, countMs]);
 
   const nf = React.useMemo(() => new Intl.NumberFormat(locale), [locale]);
@@ -190,7 +190,7 @@ function Standings({
       data-phase={phase}
       data-min-viewport={String(MIN_VIEWPORT)}
       aria-labelledby={captionId}
-      className={cn('grid gap-3', className)}
+      className={cn('grid gap-4', className)}
       {...props}
     >
       <p
@@ -218,7 +218,7 @@ function Standings({
               data-current={current ? '' : undefined}
               data-moved={moved > 0 ? 'up' : moved < 0 ? 'down' : undefined}
               className={cn(
-                'border-border bg-card text-card-foreground flex items-center gap-3 rounded-lg border px-3 py-2.5',
+                'border-border bg-card text-card-foreground flex items-center gap-4 rounded-lg border px-4 py-2',
                 current && 'border-primary bg-primary/8',
               )}
             >
@@ -231,9 +231,11 @@ function Standings({
               >
                 {tied ? `=${rank}` : rank}
               </span>
-              <span className="grid min-w-0 flex-1 gap-0.5">
+              <span className="grid min-w-0 flex-1 gap-2">
                 <span data-slot="standings-name" className="flex min-w-0 items-center gap-2">
-                  <span className={cn('truncate', current && 'font-semibold')}>{final.name}</span>
+                  <span data-slot="standings-name-text" className={cn('min-w-0 wrap-anywhere', current && 'font-semibold')}>
+                    {final.name}
+                  </span>
                   {current ? (
                     <span className="border-primary text-primary shrink-0 rounded-full border px-2 text-xs leading-5 font-semibold">
                       {you}

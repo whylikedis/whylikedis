@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 
-// @interlace/celebrate v1.0.1 — Interlace design system.
+// @interlace/celebrate v1.2.0 — Interlace design system.
 // Docs, props and live preview: https://ds.interlace.tools/c/celebrate
 // What changed since: https://ds.interlace.tools/c/celebrate#history
 // Generated banner — keep it, the upgrade diff reads this version.
@@ -57,8 +57,9 @@ import * as React from 'react';
  */
 
 import { cn } from '@/lib/utils';
+import { vibrate as pageVibrate } from '@/lib/page';
 import { useReducedMotion } from '@/hooks/use-reduced-motion';
-import { motionEase } from '@/lib/motion-token';
+import { motionDuration, motionEase } from '@/lib/motion-token';
 
 export type CelebrateTone = 'primary' | 'success' | 'highlight';
 
@@ -80,13 +81,8 @@ export type HapticPattern = keyof typeof HAPTICS;
 
 /** A short vibration where the browser supports it. Returns whether it ran. */
 export function vibrate(pattern: HapticPattern | readonly number[] = 'tap'): boolean {
-  if (typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') return false;
   const p = typeof pattern === 'string' ? HAPTICS[pattern] : pattern;
-  try {
-    return navigator.vibrate([...p]);
-  } catch {
-    return false;
-  }
+  return pageVibrate([...p]);
 }
 
 export interface CelebrateProps extends React.ComponentPropsWithoutRef<'span'> {
@@ -123,7 +119,7 @@ function Celebrate({ play, tone = 'primary', rays = 12, haptic = false, classNam
           { transform: 'scale(0.85)', opacity: 0.6 },
           { transform: 'scale(1.35)', opacity: 0 },
         ],
-        { duration: 500, easing },
+        { duration: motionDuration(ring, 'slow'), easing },
       );
     }
     root.querySelectorAll<HTMLElement>('[data-slot="celebrate-ray"]').forEach((ray, i) => {
@@ -136,7 +132,7 @@ function Celebrate({ play, tone = 'primary', rays = 12, haptic = false, classNam
           { transform: `rotate(${a}deg) translateY(-${r0 + 6}px) scaleY(1)`, opacity: 1, offset: 0.3 },
           { transform: `rotate(${a}deg) translateY(-${far}px) scaleY(0.4)`, opacity: 0 },
         ],
-        { duration: 600, easing },
+        { duration: motionDuration(ray, 'slow'), easing },
       );
     });
   }, [play, reduced, haptic, count]);
@@ -199,11 +195,11 @@ function CelebrateCheck({ label, animate = true, tone = 'success', size = 'defau
     if (!svg) return;
     const easing = motionEase(svg, 'enter');
     if (circle && typeof circle.animate === 'function') {
-      circle.animate([{ strokeDashoffset: `${CIRCLE}` }, { strokeDashoffset: '0' }], { duration: 300, easing });
+      circle.animate([{ strokeDashoffset: `${CIRCLE}` }, { strokeDashoffset: '0' }], { duration: motionDuration(circle, 'medium'), easing });
     }
     if (tick && typeof tick.animate === 'function') {
       tick.animate([{ strokeDashoffset: `${TICK}` }, { strokeDashoffset: `${TICK}`, offset: 0.4 }, { strokeDashoffset: '0' }], {
-        duration: 300,
+        duration: motionDuration(tick, 'medium'),
         easing,
       });
     }

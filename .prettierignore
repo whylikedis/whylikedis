@@ -15,6 +15,15 @@ apps/site/lib/motion-token.ts
 apps/site/lib/error-report-core.ts
 apps/site/lib/error-report-log-model.ts
 apps/site/lib/error-report-model.ts
+apps/site/lib/clipboard.ts
+apps/site/lib/events.ts
+apps/site/lib/frame.ts
+apps/site/lib/match-media.ts
+apps/site/lib/media-query.ts
+apps/site/lib/observe.ts
+apps/site/lib/page.ts
+apps/site/lib/scroll.ts
+apps/site/lib/timers.ts
 apps/site/hooks/use-reading-prefs.ts
 apps/site/hooks/use-intent.ts
 apps/site/styles/interlace/

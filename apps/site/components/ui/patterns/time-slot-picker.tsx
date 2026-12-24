@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 
-// @interlace/time-slot-picker v1.2.2 — Interlace design system.
+// @interlace/time-slot-picker v1.3.2 — Interlace design system.
 // Docs, props and live preview: https://ds.interlace.tools/c/time-slot-picker
 // What changed since: https://ds.interlace.tools/c/time-slot-picker#history
 // Generated banner — keep it, the upgrade diff reads this version.
@@ -71,7 +71,7 @@ import { Radio } from '@base-ui/react/radio';
 
 import { cn } from '@/lib/utils';
 import { useReducedMotion } from '@/hooks/use-reduced-motion';
-import { motionEase } from '@/lib/motion-token';
+import { motionDuration, motionEase } from '@/lib/motion-token';
 import { RadioGroup } from '@/components/ui/radio-group';
 import { type DayPeriod, formatSlot, groupByPeriod } from '@/components/ui/patterns/time-slot-model';
 
@@ -137,7 +137,7 @@ type TimeSlotPickerProps = Omit<React.ComponentProps<'div'>, 'defaultValue' | 'o
 };
 
 const TILE =
-  'relative flex min-h-control-lg w-full min-w-0 flex-col items-center justify-center gap-0.5 rounded-lg border px-3 py-2 text-center text-sm font-medium tabular-nums focus-visible:outline-hidden transition-[color,background-color,border-color,box-shadow,scale] duration-(--duration-fast) ease-enter focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background';
+  'relative flex min-h-control-lg w-full min-w-0 flex-col items-center justify-center gap-2 rounded-lg border px-4 py-2 text-center text-sm font-medium tabular-nums focus-visible:outline-hidden transition-[color,background-color,border-color,box-shadow,scale] duration-(--duration-fast) ease-enter focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background';
 
 const TimeSlotPicker = React.forwardRef<HTMLDivElement, TimeSlotPickerProps>(
   function TimeSlotPicker(
@@ -181,7 +181,7 @@ const TimeSlotPicker = React.forwardRef<HTMLDivElement, TimeSlotPickerProps>(
           { transform: 'translateY(0.25rem)', opacity: 0 },
           { transform: 'translateY(0)', opacity: 1 },
         ],
-        { duration: 200, easing: motionEase(group, 'enter') },
+        { duration: motionDuration(group, 'medium'), easing: motionEase(group, 'enter') },
       );
     }, [signature, reduced, loading]);
 
@@ -237,10 +237,10 @@ const TimeSlotPicker = React.forwardRef<HTMLDivElement, TimeSlotPickerProps>(
         ref={ref}
         data-slot="time-slot-picker"
         data-min-viewport={String(MIN_VIEWPORT)}
-        className={cn('@container flex w-full min-w-0 flex-col gap-3', className)}
+        className={cn('@container flex w-full min-w-0 flex-col gap-4', className)}
         {...props}
       >
-        <div className="flex flex-col gap-0.5">
+        <div className="flex flex-col gap-2">
           <div id={labelId} data-slot="time-slot-picker-label" className="text-sm font-semibold">
             {label}
           </div>

@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 
-// @interlace/citation v1.3.0 — Interlace design system.
+// @interlace/citation v1.4.0 — Interlace design system.
 // Docs, props and live preview: https://ds.interlace.tools/c/citation
 // What changed since: https://ds.interlace.tools/c/citation#history
 // Generated banner — keep it, the upgrade diff reads this version.
@@ -157,7 +157,7 @@ function CitationSource({ source }: { source: CitationSourceData }) {
         {detail ? <span className="text-muted-foreground"> ({detail})</span> : null}
       </p>
       {source.quote ? (
-        <blockquote className="border-border text-muted-foreground border-s-2 ps-3 text-sm italic">
+        <blockquote className="border-border text-muted-foreground border-s-2 ps-4 text-sm italic">
           {source.quote}
         </blockquote>
       ) : null}
@@ -191,7 +191,7 @@ function Citation({
     <PopoverContent
       data-slot="citation-content"
       align="start"
-      className="max-h-96 w-80 max-w-[calc(100vw-2rem)] space-y-3 overflow-y-auto"
+      className="max-h-96 w-80 max-w-[calc(100vw-2rem)] space-y-4 overflow-y-auto"
     >
       {status ? (
         <Badge variant={status === 'short' ? 'warning' : 'success'}>
@@ -225,16 +225,18 @@ function Citation({
         ) : marker === 'chip' ? (
           <>
             {children}{' '}
-            {/* The pill is 16px tall so it sits in the line; the ::after
+            {/* The pill is 16px tall (the label's line box) so it sits in the line; the ::after
                 pad grows its hit area to --spacing-target (24px, or 44px
                 under comfortable density) without moving text. */}
             <PopoverTrigger
               data-slot="citation-trigger"
-              className="bg-primary/10 text-primary hover:bg-primary/15 relative inline-flex max-w-[min(var(--citation-chip-max-width,24ch),100%)] items-center rounded-md px-1.5 py-0.5 align-baseline text-xs leading-none font-semibold whitespace-nowrap after:absolute after:top-1/2 after:left-1/2 after:min-h-target after:min-w-target after:size-full after:-translate-x-1/2 after:-translate-y-1/2 after:content-['']"
+              className="bg-primary/10 text-primary motion-safe:transition-colors duration-(--duration-fast) hover:bg-primary/15 relative inline-flex max-w-[min(var(--citation-chip-max-width,24ch),100%)] items-center rounded-md px-2 align-baseline text-xs font-semibold whitespace-nowrap after:absolute after:top-1/2 after:left-1/2 after:min-h-target after:min-w-target after:size-full after:-translate-x-1/2 after:-translate-y-1/2 after:content-['']"
             >
               {/* A long publisher list ends in an ellipsis instead of widening
-                  the page; the whole text stays in the name and the popover. */}
-              <span data-slot="citation-chip-label" className="truncate">
+                  the page; the whole text stays in the name and the popover.
+                  `truncate` is overflow:hidden, so the label owns a 16px line
+                  box (leading-4): a 1em box clipped descenders by ~3px. */}
+              <span data-slot="citation-chip-label" className="truncate leading-4">
                 {chipLabel ?? chipText(sources)}
               </span>
               <span className="sr-only">, {label}</span>
@@ -243,11 +245,11 @@ function Citation({
         ) : (
           <>
             {children}
-            <sup className="ms-0.5">
+            <sup className="ms-2">
               <PopoverTrigger
                 data-slot="citation-trigger"
                 aria-label={label}
-                className="text-primary hover:bg-accent relative inline-flex min-h-6 min-w-6 items-center justify-center rounded-sm px-0.5 text-xs font-semibold tabular-nums after:absolute after:top-1/2 after:left-1/2 after:min-h-target after:min-w-target after:size-full after:-translate-x-1/2 after:-translate-y-1/2 after:content-['']"
+                className="text-primary motion-safe:transition-colors duration-(--duration-fast) hover:bg-accent relative inline-flex min-h-6 min-w-6 items-center justify-center rounded-sm px-2 text-xs font-semibold tabular-nums after:absolute after:top-1/2 after:left-1/2 after:min-h-target after:min-w-target after:size-full after:-translate-x-1/2 after:-translate-y-1/2 after:content-['']"
               >
                 [{number}]
               </PopoverTrigger>

@@ -1,6 +1,6 @@
 import * as React from "react";
 
-// @interlace/section-header v1.6.0 — Interlace design system.
+// @interlace/section-header v1.6.2 — Interlace design system.
 // Docs, props and live preview: https://ds.interlace.tools/c/section-header
 // What changed since: https://ds.interlace.tools/c/section-header#history
 // Generated banner — keep it, the upgrade diff reads this version.
@@ -87,7 +87,7 @@ const sectionHeaderEyebrowVariants = cva(
 
 /** The pill: a quiet outlined chip around the eyebrow, Untitled-style section label. */
 const EYEBROW_PILL =
-  "border-border bg-muted/60 text-foreground inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-medium";
+  "border-border bg-muted/60 text-foreground inline-flex items-center gap-2 rounded-full border px-4 py-2 font-medium";
 
 const sectionHeaderVariants = cva("", {
   variants: {
@@ -116,7 +116,7 @@ const sectionHeaderTitleVariants = cva("font-heading font-bold text-balance", {
     size: {
       // text-section floors at 28px, under the 32px where tracking-display starts.
       default: "text-section tracking-heading mb-4",
-      display: "text-display tracking-display mb-5",
+      display: "text-display tracking-display mb-6",
     },
   },
   defaultVariants: {

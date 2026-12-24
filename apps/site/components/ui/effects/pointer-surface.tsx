@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 
-// @interlace/pointer-surface v1.1.0 — Interlace design system.
+// @interlace/pointer-surface v1.1.1 — Interlace design system.
 // Docs, props and live preview: https://ds.interlace.tools/c/pointer-surface
 // What changed since: https://ds.interlace.tools/c/pointer-surface#history
 // Generated banner — keep it, the upgrade diff reads this version.
@@ -57,6 +57,7 @@ import * as React from 'react';
  */
 
 import { cn } from '@/lib/utils';
+import { useMediaQuery } from '@/lib/media-query';
 import { useReducedMotion } from '@/hooks/use-reduced-motion';
 
 export type PointerSurfaceEffect = 'light' | 'tilt' | 'both';
@@ -83,18 +84,9 @@ export function PointerSurface({
   ...props
 }: PointerSurfaceProps) {
   const reduced = useReducedMotion();
-  const [fine, setFine] = React.useState(false);
+  const fine = useMediaQuery(FINE_POINTER);
   const [active, setActive] = React.useState(false);
   const ref = React.useRef<HTMLDivElement>(null);
-
-  React.useEffect(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
-    const query = window.matchMedia(FINE_POINTER);
-    const update = () => setFine(query.matches);
-    update();
-    query.addEventListener?.('change', update);
-    return () => query.removeEventListener?.('change', update);
-  }, []);
 
   const live = fine && !reduced;
   const light = effect !== 'tilt';

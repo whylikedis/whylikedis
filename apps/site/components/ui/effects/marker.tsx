@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 
-// @interlace/marker v1.0.1 — Interlace design system.
+// @interlace/marker v1.1.0 — Interlace design system.
 // Docs, props and live preview: https://ds.interlace.tools/c/marker
 // What changed since: https://ds.interlace.tools/c/marker#history
 // Generated banner — keep it, the upgrade diff reads this version.
@@ -54,6 +54,7 @@ import * as React from 'react';
  */
 
 import { cn } from '@/lib/utils';
+import { canObserveIntersection, onceInView } from '@/lib/observe';
 import { useReducedMotion } from '@/hooks/use-reduced-motion';
 import { motionEase } from '@/lib/motion-token';
 
@@ -108,8 +109,12 @@ export function Marker({
   // Before paint: take the stroke away, so it can be drawn instead of flashing.
   React.useLayoutEffect(() => {
     const el = ref.current;
-    if (!el || reduced || typeof el.animate !== 'function') return;
-    if (typeof IntersectionObserver === 'undefined') return;
+    if (!el) return;
+    // ENG-88: no motion, same end state.
+    if (reduced || typeof el.animate !== 'function' || !canObserveIntersection()) {
+      el.dataset.marked = 'true';
+      return;
+    }
     if (el.dataset.marked) return;
 
     // The resolved height of the stroke, e.g. "100% 8px" → "8px".
@@ -119,10 +124,9 @@ export function Marker({
     const to = `100% ${height}`;
     el.style.backgroundSize = from;
 
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (!entries.some((e) => e.isIntersecting)) return;
-        io.disconnect();
+    const stop = onceInView(
+      el,
+      () => {
         el.dataset.marked = 'true';
         el.style.backgroundSize = '';
         el.animate([{ backgroundSize: from }, { backgroundSize: to }], {
@@ -134,10 +138,9 @@ export function Marker({
       },
       { threshold: 0.75 },
     );
-    io.observe(el);
 
     return () => {
-      io.disconnect();
+      stop();
       el.style.backgroundSize = '';
       for (const a of el.getAnimations?.() ?? []) a.cancel();
     };

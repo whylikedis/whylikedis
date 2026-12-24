@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 
-// @interlace/live-room v1.6.0 — Interlace design system.
+// @interlace/live-room v1.7.2 — Interlace design system.
 // Docs, props and live preview: https://ds.interlace.tools/c/live-room
 // What changed since: https://ds.interlace.tools/c/live-room#history
 // Generated banner — keep it, the upgrade diff reads this version.
@@ -118,6 +118,9 @@ import { Lock, LockOpen, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useReducedMotion } from '@/hooks/use-reduced-motion';
 import { motionDuration, motionEase } from '@/lib/motion-token';
+import { listen } from '@/lib/events';
+import { onPageVisibility } from '@/lib/page';
+import { after, every } from '@/lib/timers';
 import { Button } from '@/components/ui/button';
 import {
   answerProgress,
@@ -316,14 +319,13 @@ export function useRoom({
       if (roomRef.current?.players.some((p) => p.id === selfId && p.connected))
         transport.send({ kind: 'intent', from: selfId, event: { type: 'leave', playerId: selfId } });
     };
-    const seen = () => {
-      if (document.visibilityState === 'visible') transport.send({ kind: 'hello', from: selfId });
-    };
-    window.addEventListener('pagehide', hide);
-    document.addEventListener('visibilitychange', seen);
+    const offHide = listen(window, 'pagehide', hide);
+    const offSeen = onPageVisibility((hidden) => {
+      if (!hidden) transport.send({ kind: 'hello', from: selfId });
+    });
     return () => {
-      window.removeEventListener('pagehide', hide);
-      document.removeEventListener('visibilitychange', seen);
+      offHide();
+      offSeen();
     };
   }, [isHost, presence, transport, selfId]);
 
@@ -349,16 +351,16 @@ export function useRoom({
   // Send the moves still waiting again until the host's state shows them, a few times at most.
   React.useEffect(() => {
     if (isHost || !transport) return;
-    const timer = setInterval(() => {
+    const stop = every(RESEND_EVERY_MS, () => {
       const current = roomRef.current;
       pending.current = pending.current.filter((w) => !(current && settled(current, w.event, w.round)) && w.tries < RESEND_TRIES);
-      if (!pending.current.length) return clearInterval(timer);
+      if (!pending.current.length) return stop();
       for (const wait of pending.current) {
         wait.tries++;
         transport.send({ kind: 'intent', from: selfId, event: wait.event });
       }
-    }, RESEND_EVERY_MS);
-    return () => clearInterval(timer);
+    });
+    return stop;
   }, [isHost, transport, selfId, pendingTick]);
 
   const corrected = React.useCallback(() => (isHost ? latest.current.now() : Date.now() + offset.current), [isHost]);
@@ -377,8 +379,7 @@ export function useSecondsLeft(target: number | null, now: () => number = Date.n
     if (target === null) return;
     const ms = target - now();
     if (ms <= 0) return;
-    const t = setTimeout(tick, ms % 1000 || 1000);
-    return () => clearTimeout(t);
+    return after(ms % 1000 || 1000, tick);
   });
   return left;
 }
@@ -463,7 +464,7 @@ function LiveRoomLobby({
         el.animate(
           // Scale only: a fading name would dip below text contrast mid-entrance.
           [{ transform: 'scale(0.6)' }, { transform: 'scale(1)' }],
-          { duration: 240, easing: motionEase(el, 'enter') },
+          { duration: motionDuration(el, 'medium'), easing: motionEase(el, 'enter') },
         );
       }
     }
@@ -501,8 +502,8 @@ function LiveRoomLobby({
                     data-self={self ? '' : undefined}
                     data-away={p.connected ? undefined : ''}
                     className={cn(
-                      'bg-card text-card-foreground inline-flex max-w-full min-w-0 items-center gap-1.5 rounded-full border py-1.5 ps-3.5 text-sm font-medium',
-                      onRemove ? 'pe-1' : 'pe-3.5',
+                      'bg-card text-card-foreground inline-flex max-w-full min-w-0 items-center gap-2 rounded-full border py-2 ps-4 text-sm font-medium',
+                      onRemove ? 'pe-2' : 'pe-4',
                       self ? 'border-primary' : 'border-border',
                       !p.connected && 'text-muted-foreground border-dashed',
                     )}
@@ -740,17 +741,14 @@ function LiveRoomHostControls({
     if (!autoAdvance) return;
     const n = latest.current.now;
     if (room.phase === 'countdown' && room.startsAt !== null) {
-      const t = setTimeout(openRound, Math.max(0, room.startsAt - n()));
-      return () => clearTimeout(t);
+      return after(Math.max(0, room.startsAt - n()), openRound);
     }
     if (room.phase === 'question') {
       if (total > 0 && answered >= total) {
-        const t = setTimeout(reveal, 600);
-        return () => clearTimeout(t);
+        return after(600, reveal);
       }
       if (room.endsAt !== null) {
-        const t = setTimeout(reveal, Math.max(0, room.endsAt - n()));
-        return () => clearTimeout(t);
+        return after(Math.max(0, room.endsAt - n()), reveal);
       }
     }
     return undefined;
@@ -817,7 +815,7 @@ function LiveRoomHostControls({
       data-slot="room-host-controls"
       data-phase={room.phase}
       data-min-viewport={String(MIN_VIEWPORT)}
-      className={cn('flex flex-wrap items-center gap-3', className)}
+      className={cn('flex flex-wrap items-center gap-4', className)}
       {...props}
     >
       <p

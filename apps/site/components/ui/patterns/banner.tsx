@@ -2,7 +2,7 @@
 
 import { XIcon } from 'lucide-react';
 
-// @interlace/banner v1.1.0 — Interlace design system.
+// @interlace/banner v1.2.2 — Interlace design system.
 // Docs, props and live preview: https://ds.interlace.tools/c/banner
 // What changed since: https://ds.interlace.tools/c/banner#history
 // Generated banner — keep it, the upgrade diff reads this version.
@@ -109,7 +109,7 @@ export function Banner({
       className={cn('border-b px-4 py-2 text-sm', TONE[tone], className)}
       {...props}
     >
-      <div className="mx-auto flex max-w-(--container-wide) items-center justify-center gap-x-3 gap-y-1">
+      <div className="mx-auto flex max-w-(--container-wide) items-center justify-center gap-x-4 gap-y-2">
         {icon ? (
           <span aria-hidden className="shrink-0 [&_svg]:size-4">
             {icon}
@@ -132,7 +132,7 @@ export function Banner({
               if (openProp === undefined) setOpenState(false);
               onOpenChange?.(false);
             }}
-            className="focus-visible:ring-ring -my-1 ms-auto inline-flex size-8 shrink-0 items-center justify-center rounded-md opacity-80 hover:opacity-100 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-hidden"
+            className="motion-safe:transition-[color,background-color,scale] duration-(--duration-fast) ease-(--ease-move) motion-safe:active:scale-[0.97] focus-visible:ring-ring -my-2 ms-auto inline-flex size-8 shrink-0 items-center justify-center rounded-md hover:bg-current/10 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-hidden"
           >
             <XIcon aria-hidden className="size-4" />
           </button>

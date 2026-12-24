@@ -2,7 +2,7 @@
 
 import { NavigationMenu } from "@base-ui/react/navigation-menu";
 
-// @interlace/topbar-nav v1.2.0 — Interlace design system.
+// @interlace/topbar-nav v1.3.1 — Interlace design system.
 // Docs, props and live preview: https://ds.interlace.tools/c/topbar-nav
 // What changed since: https://ds.interlace.tools/c/topbar-nav#history
 // Generated banner — keep it, the upgrade diff reads this version.
@@ -55,6 +55,7 @@ import { ChevronDownIcon } from "lucide-react";
 import * as React from "react";
 
 import { cn } from "@/lib/utils";
+import { TOPBAR_ROW_ITEM } from "@/components/ui/patterns/topbar-row-item";
 
 /** One entry of the row, already rendered by Topbar. */
 export type TopbarNavEntry =
@@ -78,13 +79,8 @@ export interface TopbarNavProps {
   className?: string;
 }
 
-/**
- * Every row item, link or trigger, is the same padded box, so the hover pill
- * and the focus ring both frame the words with room to spare and never touch
- * them. The ring sits 2px outside the box on the page colour.
- */
-export const TOPBAR_ROW_ITEM =
-  "relative inline-flex min-h-control items-center gap-1 rounded-md px-2.5 py-1.5 text-sm whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+/** Re-exported: it was public here before it moved. */
+export { TOPBAR_ROW_ITEM };
 
 const TRIGGER = cn(
   TOPBAR_ROW_ITEM,
@@ -107,8 +103,10 @@ function placePill(
   // The first placement after hiding jumps without sliding in from the last spot.
   if (!pill.hasAttribute("data-visible")) pill.setAttribute("data-instant", "");
   else pill.removeAttribute("data-instant");
-  pill.style.setProperty("--pill-x", `${box.left - from.left}px`);
-  pill.style.setProperty("--pill-w", `${box.width}px`);
+  // The pill spans the row and is clipped down to the item. Clipping paints without layout, and
+  // `round` keeps the ends' radius where a scaleX would stretch them.
+  pill.style.setProperty("--pill-l", `${box.left - from.left}px`);
+  pill.style.setProperty("--pill-r", `${from.right - box.right}px`);
   pill.setAttribute("data-visible", "");
 }
 
@@ -156,9 +154,9 @@ export function TopbarNav({
           ref={pillRef}
           aria-hidden
           data-slot="topbar-nav-pill"
-          className="bg-foreground/6 pointer-events-none absolute inset-y-0 left-0 z-backdrop w-(--pill-w) translate-x-(--pill-x) rounded-md opacity-0 data-visible:opacity-100 motion-safe:transition-[translate,width,opacity] motion-safe:duration-(--duration-medium) motion-safe:ease-move motion-safe:data-instant:transition-opacity"
+          className="bg-foreground/6 pointer-events-none absolute inset-0 z-backdrop [clip-path:inset(0_var(--pill-r)_0_var(--pill-l)_round_var(--radius-md))] opacity-0 data-visible:opacity-100 motion-safe:transition-[clip-path,opacity] motion-safe:duration-(--duration-medium) motion-safe:ease-move motion-safe:data-instant:transition-opacity"
         />
-        <NavigationMenu.List className="flex items-center gap-1">
+        <NavigationMenu.List className="flex items-center gap-2">
           {entries.map((entry) =>
             entry.kind === "link" ? (
               <NavigationMenu.Item
@@ -186,7 +184,7 @@ export function TopbarNav({
                     "p-2",
                     // Moving between groups, the old panel slides out the way the
                     // pointer went and the new one slides in after it.
-                    "motion-safe:transition-[opacity,translate] motion-safe:duration-(--duration-medium) motion-safe:ease-enter",
+                    "motion-safe:transition-[opacity,translate] motion-safe:duration-(--duration-medium) motion-safe:ease-enter motion-safe:data-ending-style:ease-exit motion-safe:data-ending-style:duration-(--duration-base)",
                     "data-starting-style:opacity-0 data-ending-style:opacity-0",
                     "motion-safe:data-starting-style:data-[activation-direction=left]:-translate-x-1/4 motion-safe:data-starting-style:data-[activation-direction=right]:translate-x-1/4",
                     "motion-safe:data-ending-style:data-[activation-direction=left]:translate-x-1/4 motion-safe:data-ending-style:data-[activation-direction=right]:-translate-x-1/4",
@@ -217,7 +215,7 @@ export function TopbarNav({
             data-slot="topbar-nav-popup"
             className={cn(
               "bg-popover text-popover-foreground border-border relative h-(--popup-height) w-(--popup-width) origin-(--transform-origin) overflow-hidden rounded-xl border shadow-lg",
-              "motion-safe:transition-[opacity,scale,width,height] motion-safe:duration-(--duration-base) motion-safe:ease-enter",
+              "motion-safe:transition-[opacity,scale,width,height] motion-safe:duration-(--duration-base) motion-safe:ease-enter motion-safe:data-ending-style:ease-exit motion-safe:data-ending-style:duration-(--duration-fast)",
               "data-starting-style:opacity-0 data-ending-style:opacity-0 motion-safe:data-starting-style:scale-95 motion-safe:data-ending-style:scale-95",
             )}
           >

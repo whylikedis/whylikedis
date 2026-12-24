@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 
-// @interlace/popover v2.2.0 — Interlace design system.
+// @interlace/popover v2.3.0 — Interlace design system.
 // Docs, props and live preview: https://ds.interlace.tools/c/popover
 // What changed since: https://ds.interlace.tools/c/popover#history
 // Generated banner — keep it, the upgrade diff reads this version.
@@ -158,7 +158,7 @@ function PopoverContent({
           data-slot="popover-content"
           data-min-viewport={String(MIN_VIEWPORT)}
           className={cn(
-            'bg-popover text-popover-foreground data-[open]:animate-in data-[open]:ease-enter data-[open]:duration-(--duration-base) data-[closed]:animate-out data-[closed]:ease-exit data-[closed]:duration-(--duration-fast) data-[closed]:fade-out-0 data-[open]:fade-in-0 data-[closed]:zoom-out-95 data-[open]:zoom-in-95 w-72 origin-(--transform-origin) rounded-lg border p-4 shadow-md outline-hidden',
+            'bg-popover text-popover-foreground data-[open]:animate-in data-[open]:ease-enter data-[open]:duration-(--duration-base) data-[closed]:animate-out data-[closed]:ease-exit data-[closed]:duration-(--duration-fast) data-[closed]:fade-out-0 data-[open]:fade-in-0 data-[closed]:zoom-out-95 data-[open]:zoom-in-95 w-72 origin-(--transform-origin) rounded-lg border p-4 shadow-lg outline-hidden',
             className,
           )}
           {...props}
